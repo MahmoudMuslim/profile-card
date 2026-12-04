@@ -6,8 +6,8 @@ React Native profile card component with **liquid glass UI**, **dark/light theme
 
 | Feature | Description |
 |---------|-------------|
-| **Liquid glass UI** | Translucent card, blur + frost, gradient ring, sheen, animated gloss, corner glows |
-| **Animations & VFX** | Spring entrance, shimmer sweep, breathing avatar glow, pulsing status dot, floating background blobs, staggered links, press springs |
+| **Liquid glass UI** | Translucent card, blur + frost, gradient ring, sheen, corner glows |
+| **Animations & VFX** | Spring entrance, breathing avatar glow, pulsing status dot, floating background blobs, staggered links, press springs |
 | **Cross-platform glass** | Real Liquid Glass on iOS 26+ (`@callstack/liquid-glass`), native blur on iOS / Android 12+, translucent frost fallback elsewhere (`GlassSurface`) |
 | **Reduce motion** | Honors the OS accessibility setting: loops are skipped, content renders in its final state |
 | **Dark / Light theme** | Radio buttons select Light or Dark; `StatusBar` contrast adapts automatically |
@@ -87,13 +87,11 @@ The `useGlassStyles(theme, screenWidth, screenHeight, isRTL)` factory builds a `
 5. **`avatarWrap` + `avatarGlow`** — circular avatar with its own inner glow so it pops off the surface.
 6. **`sheen`** — translucent highlight across the top third of the card (light catching the glass).
 7. **`glassGlow` + `glassGlowSecondary`** — tinted ellipses spilling from two corners, behind the card.
-8. **`gloss`** — diagonal light band sweeping across the card (animated shimmer).
-9. **`cardEdge`** — lit hairline along the top rim.
-10. **`socialButton`** — gradient glass link buttons with spring press feedback and a mirrored arrow.
+8. **`cardEdge`** — lit hairline along the top rim.
+9. **`socialButton`** — gradient glass link buttons with spring press feedback and a mirrored arrow.
 
 ### Animations & VFX
 - **Card entrance** — spring: opacity 0 → 1, rise 28dp, scale 0.96 → 1.
-- **Shimmer** — the diagonal gloss translates across the card every ~3s.
 - **Breathing avatar** — inner glow scales 1 → 1.12 and fades 0.35 → 0.75.
 - **Live status** — green halo scales 1 → 2.6 and fades out behind the dot.
 - **Floating background** — three brand blobs drift on a 7s loop behind the card.

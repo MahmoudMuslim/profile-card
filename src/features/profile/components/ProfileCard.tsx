@@ -12,10 +12,7 @@
  *   corner glows → card shell → blur/frost → sheen → animated gloss →
  *   lit rim → gradient accent → header → divider → links → settings.
  *
- * Animations (transform/opacity only, all native-driven) are owned by
- * `useCardAnimations()` in `hooks/useCardAnimations.ts`:
  * - `appear`: card springs in (fade + rise + slight scale) on mount.
- * - `shimmer`: diagonal gloss band sweeps across the glass every few seconds.
  * - `breathe`: avatar glow scales/fades slowly.
  * - `pulse`: green halo behind the status dot expands and fades.
  * Every loop is stopped on unmount and skipped when the OS "reduce motion"
@@ -54,7 +51,7 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
   const styles = useGlassStyles(theme, screenWidth, screenHeight, isRTL);
 
   // Animation values + loops live in the hook (see hooks/useCardAnimations.ts).
-  const { appear, shimmer, breathe, pulse } = useCardAnimations();
+  const { appear, breathe, pulse } = useCardAnimations();
 
   // "Web Developer | Odoo | ..." → one chip per skill.
   const skills = role
@@ -97,24 +94,6 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
         />
         {/* Top highlight: light catching the sheet of glass. */}
         <View style={styles.sheen} pointerEvents="none" />
-        {/* Animated diagonal shimmer sweeping across the glass. */}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.gloss,
-            {
-              transform: [
-                {
-                  translateX: shimmer.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [-screenWidth * 0.4, screenWidth * 1.1],
-                  }),
-                },
-                { rotate: "18deg" },
-              ],
-            },
-          ]}
-        />
         {/* Lit top rim. */}
         <View style={styles.cardEdge} pointerEvents="none" />
         {/* Brand gradient accent bar at top of card. */}

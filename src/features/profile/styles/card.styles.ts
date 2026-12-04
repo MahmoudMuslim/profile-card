@@ -79,17 +79,6 @@ export function createCardStyles(ctx: StyleContext) {
       borderTopLeftRadius: theme.borderRadius.xxl,
       borderTopRightRadius: theme.borderRadius.xxl,
     },
-    /** Diagonal gloss band; animated back and forth for a liquid shimmer. */
-    gloss: {
-      position: "absolute",
-      top: "-90%",
-      width: "28%",
-      height: "260%",
-      backgroundColor:
-        theme.mode === "light"
-          ? "rgba(255, 255, 255, 0.45)"
-          : "rgba(255, 255, 255, 0.08)",
-    },
     /** Top brand-color accent bar. */
     accent: {
       width: "100%",

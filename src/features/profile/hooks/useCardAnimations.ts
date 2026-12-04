@@ -3,10 +3,9 @@
  *
  * Owns every looping animation of the profile card and returns the values the
  * card renders with:
- * - `appear`   — spring entrance (fade + rise + slight scale), runs once.
- * - `shimmer`  — diagonal gloss sweep across the glass, repeats.
- * - `breathe`  — avatar glow inhale/exhale.
- * - `pulse`    — green status halo expanding behind the dot.
+ * - `appear` — spring entrance (fade + rise + slight scale), runs once.
+ * - `breathe` — avatar glow inhale/exhale.
+ * - `pulse` — green status halo expanding behind the dot.
  *
  * Every value is transform/opacity only, so all animations use the native
  * driver. Loops are stopped on unmount, and skipped entirely when the OS
@@ -23,7 +22,6 @@ import { useReduceMotion } from "../../../core/hooks/useReduceMotion.ts";
 
 function useCardAnimations() {
   const appear = useRef(new Animated.Value(0)).current;
-  const shimmer = useRef(new Animated.Value(0)).current;
   const breathe = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0)).current;
   const reduceMotion = useReduceMotion();
@@ -44,23 +42,6 @@ function useCardAnimations() {
     }).start();
 
     const loops = [
-      // Shimmer: sweep the diagonal gloss, pause, repeat.
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(1600),
-          Animated.timing(shimmer, {
-            toValue: 1,
-            duration: 1500,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(shimmer, {
-            toValue: 0,
-            duration: 0,
-            useNativeDriver: true,
-          }),
-        ]),
-      ),
       // Breathe: avatar glow inhales/exhales.
       Animated.loop(
         Animated.sequence([
@@ -99,9 +80,9 @@ function useCardAnimations() {
 
     // Stop the loops when motion is reduced or the card unmounts.
     return () => loops.forEach((loop) => loop.stop());
-  }, [appear, breathe, pulse, shimmer, reduceMotion]);
+  }, [appear, breathe, pulse, reduceMotion]);
 
-  return { appear, shimmer, breathe, pulse };
+  return { appear, breathe, pulse };
 }
 
 export default useCardAnimations;
