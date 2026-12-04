@@ -4,24 +4,21 @@
  * How it works:
  * 1. `LanguageProvider` holds the current language (`"en"` | `"ar"`) in
  *    React state and exposes `setLanguage(lang)` to switch.
- * 2. When switching to Arabic it calls `I18nManager.forceRTL(true)` so the
- *    entire app flips to right-to-left layout; switching back to English
- *    calls `forceRTL(false)`.
+ * 2. RTL is driven entirely in JavaScript: components read `isRTL` and flip
+ *    row direction / text alignment themselves. Native `I18nManager.forceRTL`
+ *    is intentionally NOT used because it only applies after a full app
+ *    reload (which looked like a broken layout) — this way switching is
+ *    instant and deterministic.
  * 3. The `t(key)` lookup function returns the translated string for the
  *    active language from the `translations` dictionary.
  * 4. It exposes `{ language, isRTL, setLanguage, t }` through React Context.
  * 5. `useLanguage()` reads the context and throws a clear error if used
  *    outside a `LanguageProvider`.
  *
- * RTL handling:
- * - Components read `isRTL` and flip `textAlign` / `scaleX` for icons.
- * - `I18nManager` handles automatic layout mirroring (flex direction,
- *   start/end alignment) for the native side.
- *
  * Translations dictionary (`translations`):
  *   Keys shared by both languages: appTitle, greeting, subtitle, online,
- *   linkedin, hint, appearance, light, dark, language, languageEN, languageAR,
- *   builtWith.
+ *   linkedin, hint, appearance, light, dark, language, languageEN,
+ *   languageAR, builtWith.
  *
  * Usage:
  *   <LanguageProvider>
@@ -33,7 +30,6 @@
  */
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { I18nManager } from "react-native";
 
 type Language = "en" | "ar";
 
@@ -97,11 +93,6 @@ export function LanguageProvider({
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    if (lang === "ar") {
-      I18nManager.forceRTL(true);
-    } else {
-      I18nManager.forceRTL(false);
-    }
   };
 
   const t = (key: string) => {

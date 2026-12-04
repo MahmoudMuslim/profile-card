@@ -8,7 +8,7 @@ React Native profile card component with **liquid glass UI**, **dark/light theme
 |---------|-------------|
 | **Liquid glass UI** | Translucent card surface with `expo-blur` backdrop blur, layered neon glow, and soft shadows |
 | **Dark / Light theme** | Radio buttons select Light or Dark; `StatusBar` contrast adapts automatically |
-| **EN / AR language** | Radio buttons switch English ↔ Arabic; `I18nManager.forceRTL` flips layout for Arabic |
+| **EN / AR language** | Radio buttons switch English ↔ Arabic; layout mirrors instantly from `isRTL` (no reload) |
 | **Responsive** | Card width, avatar size, and padding adapt to compact vs. wide screens via `useWindowDimensions` |
 | **ProfileCard component** | Presentational UI: avatar initial, online status pill, name, role, social link buttons |
 | **TypeScript** | Typed `Profile` and `SocialLink` interfaces throughout |
@@ -16,6 +16,7 @@ React Native profile card component with **liquid glass UI**, **dark/light theme
 | **Theme system** | `ThemeContext` + `useTheme` hook |
 | **Language system** | `LanguageContext` + `useLanguage` hook with translation dictionary |
 | **Documented code** | Every source file has `@fileoverview` comments explaining how it works |
+| **Safe areas** | `SafeAreaProvider` + `useSafeAreaInsets` keep content clear of notches, status bars, and gesture bars |
 | **Expo** | Runs in Expo Go on Android/iOS with no native rebuild |
 
 ## Project structure
@@ -60,14 +61,16 @@ src/
 ## How it works
 
 ### Liquid glass effect (`src/features/profile/styles/ProfileCard.style.ts`)
-The `useGlassStyles(theme, screenWidth, isRTL)` factory builds a `StyleSheet` tuned to the active theme, screen width, and layout direction:
+The `useGlassStyles(theme, screenWidth, screenHeight, isRTL)` factory builds a `StyleSheet` tuned to the active theme, screen size, and layout direction:
 
 1. **`card`** — translucent `surface` color + 1px `border` stroke for a frosted-glass look.
 2. **`blurOverlay`** — `expo-blur` `BlurView` pinned to card bounds via `absoluteFill`, frosting whatever is behind.
 3. **`glassGlow`** — oversized, absolutely-positioned, tinted oval behind the card edges for neon glow.
 4. **`accent`** — thin brand-colored bar at the top of the card.
 5. **`avatarWrap` + `avatarGlow`** — circular avatar with its own inner glow so it pops off the surface.
-6. **`socialButton`** — glass-surface link buttons with animated press feedback (`scale 0.97 → 1`).
+6. **`sheen`** — translucent highlight across the top third of the card (light catching the glass).
+7. **`glassGlow` + `glassGlowSecondary`** — tinted ellipses spilling from two corners, behind the card.
+8. **`socialButton`** — glass-surface link buttons with animated press feedback (`scale 0.97 → 1`).
 
 ### Dark/Light theme (`src/core/theme/` + `src/core/contexts/ThemeContext.tsx`)
 - `ThemeMode` is `"light" \| "dark"`; `Theme` bundles colors, typography, spacing, borderRadius.
@@ -78,13 +81,17 @@ The `useGlassStyles(theme, screenWidth, isRTL)` factory builds a `StyleSheet` tu
 
 ### AR / EN language (`src/core/contexts/LanguageContext.tsx`)
 - `LanguageProvider` holds `language` (`"en" \| "ar"`) and exposes `setLanguage()` + `t(key)`.
-- Switching to Arabic calls `I18nManager.forceRTL(true)`; English calls `forceRTL(false)`.
-- Components read `isRTL` to flip `textAlign` and mirror social icons via `scaleX: -1`.
+- Switching is pure JS state: every row uses `row` / `row-reverse` and text uses `textAlign` + `writingDirection`, so Arabic mirrors instantly with no app reload. Native RTL mirroring is disabled in `index.js` (allowRTL/forceRTL false) so the two systems cannot double-flip.
+- All direction-specific styles live in the `useGlassStyles` factory, so children need no RTL props.
 - Full bilingual translation dictionary (English + Arabic).
 
+### Safe areas (`react-native-safe-area-context`)
+- `SafeAreaProvider` wraps the app in `src/app/App.tsx`.
+- `ProfileScreen` reads `useSafeAreaInsets()` and adds `insets.top` / `insets.bottom` to its scroll padding, so the card never hides under a notch or gesture bar.
+
 ### Responsive (`useWindowDimensions`)
-- Card `maxWidth` clamps at 360dp on wide screens; fills width minus margins on narrow screens.
-- Avatar size: 88dp (compact) / 104dp (wide); avatar text: 36dp / 44dp.
+- Card `maxWidth` clamps at 400dp on wide screens; fills width minus margins on narrow screens.
+- Avatar size: 92dp (wide) / 80dp (compact <375dp) / 68dp (short <700dp); paddings tighten on small screens so the card + settings fit without scrolling.
 - Screen padding and card padding scale with screen width.
 
 ## Requirements
@@ -130,3 +137,4 @@ Your computer's IP is shown in the terminal when the bundler starts (e.g. `192.1
 - React 19
 - TypeScript 5.6
 - `expo-blur` ~58.0.6 (liquid glass backdrop)
+- `react-native-safe-area-context` ~5.11.1 (safe areas)

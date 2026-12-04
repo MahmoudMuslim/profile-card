@@ -8,7 +8,8 @@
  * - Press-in scales to 0.97, release springs back.
  * - Press opens the URL via `Linking.openURL`, or calls the optional
  *   `onLinkPress` callback (used for testing/analytics).
- * - Icons mirror horizontally in RTL via `scaleX: -1`.
+ * - Layout direction (icon/label order, text alignment) comes from the shared
+ *   glass styles, so RTL needs no extra prop here.
  */
 
 import { useRef } from "react";
@@ -19,14 +20,12 @@ import type { GlassStyles } from "../styles/ProfileCard.style.ts";
 interface SocialLinkButtonProps {
   link: SocialLink;
   styles: GlassStyles;
-  isRTL: boolean;
   onLinkPress?: (url: string) => void;
 }
 
 function SocialLinkButton({
   link,
   styles,
-  isRTL,
   onLinkPress,
 }: SocialLinkButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
@@ -59,22 +58,8 @@ function SocialLinkButton({
       <Animated.View
         style={[styles.socialButtonContent, { transform: [{ scale }] }]}
       >
-        <Text
-          style={[
-            styles.icon,
-            { color: link.color, transform: [{ scaleX: isRTL ? -1 : 1 }] },
-          ]}
-        >
-          {link.icon}
-        </Text>
-        <Text
-          style={[
-            styles.label,
-            { color: link.color, textAlign: isRTL ? "right" : "left" },
-          ]}
-        >
-          {link.label}
-        </Text>
+        <Text style={[styles.icon, { color: link.color }]}>{link.icon}</Text>
+        <Text style={[styles.label, { color: link.color }]}>{link.label}</Text>
       </Animated.View>
     </Pressable>
   );

@@ -2,50 +2,65 @@
  * @fileoverview App entry point.
  *
  * How it works:
- * 1. Wraps the entire app in `ThemeProvider` (light/dark mode) and
- *    `LanguageProvider` (EN/AR + RTL). These providers must be the outermost
- *    layer so every descendant can consume theme and language context.
- * 2. Renders `StatusBar` at the top with the default light-theme bar style;
- *    individual screens override it via `StatusBar.setBarStyle()` on mount.
- * 3. Renders `ProfileScreen` as the root content (it sets the dynamic
- *    background color via its own `useTheme()` hook).
+ * 1. Wraps the app in `SafeAreaProvider` (react-native-safe-area-context) so
+ *    screens can inset content away from notches, status bars, and gesture
+ *    navigation using real device metrics.
+ * 2. Nests `ThemeProvider` → `LanguageProvider` → `ProfileProvider`. These
+ *    must be outermost so every descendant can consume theme, language, and
+ *    profile state.
+ * 3. `AppShell` (rendered inside the providers) paints the themed background
+ *    and sets `StatusBar` contrast to match light/dark mode.
+ * 4. `ProfileScreen` renders the actual content and consumes the safe-area
+ *    insets.
  *
  * Component tree:
- *   ThemeProvider
- *     └─ LanguageProvider
- *           └─ ProfileProvider
- *                 └─ View (screen background)
- *                       ├─ StatusBar
- *                       └─ ProfileScreen
+ *   SafeAreaProvider
+ *     └─ ThemeProvider
+ *           └─ LanguageProvider
+ *                 └─ ProfileProvider
+ *                       └─ AppShell (themed background + StatusBar)
+ *                             └─ ProfileScreen
  */
 
 import { StatusBar, StyleSheet, View } from "react-native";
-import { lightTheme } from "../core/theme/index.ts";
-import { ThemeProvider } from "../core/contexts/ThemeContext.tsx";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ThemeProvider, useTheme } from "../core/contexts/ThemeContext.tsx";
 import { LanguageProvider } from "../core/contexts/LanguageContext.tsx";
 import { ProfileProvider } from "../features/profile/state/ProfileContext.tsx";
 import ProfileScreen from "../features/profile/screens/ProfileScreen.tsx";
 
+/** Inner shell: needs to sit inside ThemeProvider to read the active theme. */
+function AppShell() {
+  const { theme } = useTheme();
+
+  return (
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <StatusBar
+        barStyle={theme.mode === "light" ? "dark-content" : "light-content"}
+      />
+      <ProfileScreen />
+    </View>
+  );
+}
+
 function App() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <ProfileProvider>
-          <View style={styles.container}>
-            <StatusBar barStyle="dark-content" />
-            <ProfileScreen />
-          </View>
-        </ProfileProvider>
-      </LanguageProvider>
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <ProfileProvider>
+            <AppShell />
+          </ProfileProvider>
+        </LanguageProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  /** Full-screen root container (background set dynamically by ProfileScreen). */
+  /** Full-screen root container (background follows the active theme). */
   container: {
     flex: 1,
-    backgroundColor: lightTheme.colors.background,
   },
 });
 

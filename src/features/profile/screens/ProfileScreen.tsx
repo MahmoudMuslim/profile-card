@@ -3,18 +3,20 @@
  *
  * How it works:
  * 1. Reads `profile` and `socialLinks` from ProfileContext via `useProfile()`.
- * 2. Reads `theme` from ThemeContext (for dynamic background/text colors).
- * 3. Reads `language`/`isRTL`/`t` from LanguageContext (translated strings).
- * 4. Uses `useWindowDimensions()` to detect compact vs wide screens and applies
- *    responsive padding.
- * 5. Sets `StatusBar` bar style to match the active theme (dark-content on
- *    light mode, light-content on dark mode).
- * 6. Renders a header, the ProfileCard, and a footer credit.
+ * 2. Reads `theme` from ThemeContext for every color used here.
+ * 3. Reads `language`/`t` from LanguageContext for translated copy.
+ * 4. Uses `useSafeAreaInsets()` (react-native-safe-area-context) so content
+ *    never sits under the notch, status bar, or gesture navigation.
+ * 5. Uses `useWindowDimensions()` for responsive padding and type scale.
+ * 6. Paints two large, soft brand-colored `blob` circles behind the card.
+ *    They are what the card's BlurView frosts, which is what makes the liquid
+ *    glass read as "liquid" rather than a flat translucent panel.
+ * 7. Wraps everything in a `ScrollView` so tiny screens can scroll, while
+ *    `flexGrow: 1` + `justifyContent: "center"` keeps normal screens centered.
  *
- * Layout:
- * - `ScrollView` (not a plain View) so the card + settings stay reachable on
- *   short screens; content keeps its natural height and scrolls when needed.
- * - Full-screen background colored by `theme.colors.background`.
+ * Safe areas: the ScrollView's content container adds
+ * `insets.top` / `insets.bottom` to its padding, so the layout adapts to any
+ * device without hardcoded guesses.
  */
 
 import {
@@ -23,8 +25,8 @@ import {
   Text,
   View,
   useWindowDimensions,
-  StatusBar,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { spacing } from "../../../core/theme/index.ts";
 import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
 import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
@@ -34,48 +36,79 @@ import ProfileCard from "../components/ProfileCard.tsx";
 function ProfileScreen() {
   const { profile, socialLinks } = useProfile();
   const { theme } = useTheme();
-  const { t } = useLanguage();
-  const { width: screenWidth } = useWindowDimensions();
-  const isCompact = screenWidth < 375;
+  const { t, isRTL } = useLanguage();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
 
-  // Match StatusBar text contrast to the active theme background.
-  StatusBar.setBarStyle(
-    theme.mode === "light" ? "dark-content" : "light-content",
-  );
+  const isCompact = width < 375;
+  const isShort = height < 700;
+  const gap = isCompact || isShort ? spacing.md : spacing.lg;
 
   return (
-    <ScrollView
-      style={[styles.screen, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={[
-        styles.container,
-        {
-          paddingHorizontal: isCompact ? spacing.md : spacing.xl,
-          paddingTop: spacing.xxl,
-          paddingBottom: spacing.xxl,
-          gap: isCompact ? spacing.lg : spacing.xl,
-        },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-          {t("greeting")}
+    <View style={styles.screen}>
+      {/* Background blobs: the colored "liquid" the glass card blurs. */}
+      <View
+        pointerEvents="none"
+        style={[styles.blob, styles.blobTop, { backgroundColor: theme.colors.primaryLight }]}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.blob, styles.blobBottom, { backgroundColor: theme.colors.primaryLight }]}
+      />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.container,
+          {
+            paddingTop: insets.top + (isShort ? spacing.md : spacing.xl),
+            paddingBottom: insets.bottom + spacing.lg,
+            paddingHorizontal: isCompact ? spacing.md : spacing.xl,
+            gap,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <Text
+            style={[
+              styles.headerTitle,
+              {
+                color: theme.colors.textPrimary,
+                fontSize: isCompact ? 26 : 30,
+                writingDirection: isRTL ? "rtl" : "ltr",
+              },
+            ]}
+          >
+            {t("greeting")}
+          </Text>
+          <Text
+            style={[
+              styles.headerSubtitle,
+              {
+                color: theme.colors.textMuted,
+                writingDirection: isRTL ? "rtl" : "ltr",
+              },
+            ]}
+          >
+            {t("subtitle")}
+          </Text>
+        </View>
+        <ProfileCard profile={profile} socialLinks={socialLinks} />
+        <Text style={[styles.footer, { color: theme.colors.textMuted }]}>
+          {t("builtWith")}
         </Text>
-        <Text style={[styles.headerSubtitle, { color: theme.colors.textMuted }]}>
-          {t("subtitle")}
-        </Text>
-      </View>
-      <ProfileCard profile={profile} socialLinks={socialLinks} />
-      <Text style={[styles.footer, { color: theme.colors.textMuted }]}>
-        {t("builtWith")}
-      </Text>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  /** Scroll container filling the screen (background applied dynamically). */
+  /** Full-screen wrapper (background painted by the themed AppShell). */
   screen: {
+    flex: 1,
+  },
+  /** Scroll container fills the safe area. */
+  scroll: {
     flex: 1,
   },
   /** Scrollable content: grows to fill the viewport when content is short. */
@@ -83,24 +116,45 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
   },
+  /** Decorative circle used behind the glass card. */
+  blob: {
+    position: "absolute",
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    opacity: 0.9,
+  },
+  /** Top-right blob. */
+  blobTop: {
+    top: -90,
+    right: -110,
+  },
+  /** Bottom-left blob. */
+  blobBottom: {
+    bottom: -130,
+    left: -120,
+    width: 360,
+    height: 360,
+    borderRadius: 180,
+  },
   /** Centered header above the card. */
   header: {
     alignItems: "center",
   },
   /** Greeting heading (translated). */
   headerTitle: {
-    fontSize: 32,
     fontWeight: "800",
-    letterSpacing: -1,
+    letterSpacing: -0.8,
+    textAlign: "center",
   },
   /** Subtitle line under the greeting. */
   headerSubtitle: {
-    fontSize: 14,
-    marginTop: spacing.xs,
+    fontSize: 13,
+    marginTop: 2,
+    textAlign: "center",
   },
   /** Footer credit text. */
   footer: {
-    marginTop: spacing.lg,
     fontSize: 11,
     fontWeight: "500",
     textAlign: "center",

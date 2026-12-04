@@ -5,29 +5,32 @@
  * - Receives `profile` (name, role) and `socialLinks` array as props.
  * - Reads `theme`/`setTheme` from ThemeContext and `language`/`isRTL`/`t` from
  *   LanguageContext.
- * - Builds responsive glass styles via `useGlassStyles(theme, screenWidth, isRTL)`
- *   and passes them to the child components (`SocialLinkButton`, `RadioGroup`)
- *   so every visual token stays in one place.
+ * - Builds responsive glass styles via
+ *   `useGlassStyles(theme, screenWidth, screenHeight, isRTL)` and forwards
+ *   them to the child components (`SocialLinkButton`, `RadioGroup`) so every
+ *   visual token stays in one place.
  *
- * Liquid glass rendering order (z-order):
- *   1. `card` — translucent surface container
- *   2. `blurOverlay` — expo-blur BlurView (frosts content behind the card)
- *   3. `accent` — thin brand bar at top
- *   4. `glassGlow` — oversized neon glow behind card edges
- *   5. `header` content — avatar + status + name + role
- *   6. `divider` — hairline separator
- *   7. social link buttons
- *   8. `hint` — caption
- *   9. `settings` — Appearance + Language radio groups
+ * Liquid glass rendering order (back to front):
+ *   1. `glassGlow` / `glassGlowSecondary` — two tinted ellipses spilling out
+ *      from opposite corners of the card (they sit BEHIND the card).
+ *   2. `card` — translucent surface with a strong glass border.
+ *   3. `blurOverlay` — expo-blur BlurView (frosts the content behind).
+ *   4. `sheen` — translucent highlight across the top third of the glass.
+ *   5. `accent` — thin brand bar at the top edge.
+ *   6. Header content — avatar, status pill, name, role.
+ *   7. `divider` — hairline separator.
+ *   8. Social link buttons.
+ *   9. `hint` — caption.
+ *  10. `settings` — Appearance + Language radio groups.
  *
  * State controls:
  * - Theme radio: Light / Dark → `setTheme(mode)`.
- * - Language radio: English / Arabic → `setLanguage("en" | "ar")`, which also
- *   flips native RTL through `I18nManager`.
+ * - Language radio: English / Arabic → `setLanguage("en" | "ar")`; rows and
+ *   text flip through `isRTL` (no app reload needed).
  *
  * Responsiveness:
- * - `isCompact` (screenWidth < 375dp via `useWindowDimensions`) reduces avatar
- *   size and padding (handled inside `useGlassStyles`).
+ * - `isCompact` (width < 375dp) and `isShort` (height < 700dp) shrink the
+ *   avatar and tighten padding so the whole card fits smaller phones.
  */
 
 import { Text, View, useWindowDimensions } from "react-native";
@@ -49,10 +52,10 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
   const { name, role } = profile;
   const { theme, setTheme } = useTheme();
   const { language, isRTL, setLanguage, t } = useLanguage();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
-  // Build liquid glass styles from the active theme + screen metrics.
-  const styles = useGlassStyles(theme, screenWidth, isRTL);
+  // Build liquid glass styles from the active theme + screen metrics + RTL.
+  const styles = useGlassStyles(theme, screenWidth, screenHeight, isRTL);
 
   // Radio options are rebuilt each render so labels follow the active language.
   const themeOptions: RadioOption[] = [
@@ -66,13 +69,21 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
 
   return (
     <View style={styles.root}>
+      {/* Neon glow ellipses behind the card (liquid spill at two corners). */}
+      <View style={styles.glassGlow} pointerEvents="none" />
+      <View style={styles.glassGlowSecondary} pointerEvents="none" />
       <View style={styles.card}>
-        {/* Blur overlay: frosts whatever is behind the card (liquid glass core). */}
-        <BlurView style={styles.blurOverlay} intensity={10} />
+        {/* Blur overlay: frosts whatever is behind the card (glass core). */}
+        <BlurView
+          style={styles.blurOverlay}
+          intensity={30}
+          tint={theme.mode}
+          pointerEvents="none"
+        />
+        {/* Top highlight: light catching the sheet of glass. */}
+        <View style={styles.sheen} pointerEvents="none" />
         {/* Brand accent bar at top of card. */}
         <View style={styles.accent} />
-        {/* Neon glow bleeding beyond card edges. */}
-        <View style={styles.glassGlow} />
         <View style={styles.header}>
           <View style={styles.avatarContainer}>
             {/* Glow behind the avatar circle. */}
@@ -82,7 +93,7 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
               <Text style={styles.avatarText}>{name.charAt(0)}</Text>
             </View>
           </View>
-          {/* Online status pill with status dot. */}
+          {/* Online status pill. */}
           <View style={styles.status}>
             <View style={styles.statusDot} />
             <Text style={styles.statusText}>{t("online")}</Text>
@@ -98,7 +109,6 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
               key={link.id}
               link={link}
               styles={styles}
-              isRTL={isRTL}
               onLinkPress={onLinkPress}
             />
           ))}
