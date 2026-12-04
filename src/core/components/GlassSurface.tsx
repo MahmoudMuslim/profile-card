@@ -66,12 +66,16 @@ interface GlassSurfaceProps {
   intensity?: number;
   /** Positioning/size styles from the glass sheet (usually the card fill). */
   style?: StyleProp<ViewStyle>;
+  /** Blur target ref (Android `BlurTargetView` from `GlassBackdrop`). Without it,
+   * `expo-blur` on Android renders a flat tint instead of actually blurring. */
+  blurTarget?: React.RefObject<any> | undefined;
 }
 
 export function GlassSurface({
   tint,
   intensity = 30,
   style,
+  blurTarget,
 }: GlassSurfaceProps) {
   // Tier 1: native Liquid Glass (iOS 26+).
   if (LiquidGlass) {
@@ -98,7 +102,10 @@ export function GlassSurface({
         intensity={intensity}
         tint={tint}
         // Android 12+ only; older Android falls back to the frost view below.
+        // `blurTarget` wires the BlurView to the GlassBackdrop so it actually
+        // blurs the background instead of painting a flat tint.
         blurMethod="dimezisBlurViewSdk31Plus"
+        blurTarget={blurTarget}
         pointerEvents="none"
       />
     );

@@ -19,6 +19,7 @@
  */
 
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useRef } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { spacing } from "../../../core/theme/index.ts";
@@ -27,6 +28,7 @@ import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
 import { useProfile } from "../hooks/useProfile.ts";
 import ProfileCard from "../components/ProfileCard.tsx";
 import BackgroundFX from "./BackgroundFX.tsx";
+import { GlassBackdrop } from "../../../core/components/GlassBackdrop.tsx";
 
 function ProfileScreen() {
   const { profile, socialLinks } = useProfile();
@@ -34,6 +36,11 @@ function ProfileScreen() {
   const { t, isRTL } = useLanguage();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+
+  // Blur target for Android glass: the card's BlurView frosts this backdrop,
+  // so the glass actually blurs the gradient + drifting blobs instead of
+  // painting a flat tint (Glassy UI's Android pattern).
+  const backdropRef = useRef(null);
 
   const isCompact = width < 375;
   const isShort = height < 700;
@@ -45,7 +52,10 @@ function ProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <BackgroundFX />
+      {/* Backdrop that Android's BlurView blurs. Fills the screen behind the card. */}
+      <GlassBackdrop ref={backdropRef} style={styles.backdrop}>
+        <BackgroundFX />
+      </GlassBackdrop>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -88,7 +98,7 @@ function ProfileScreen() {
             style={styles.headerAccent}
           />
         </View>
-        <ProfileCard profile={profile} socialLinks={socialLinks} />
+        <ProfileCard profile={profile} socialLinks={socialLinks} blurTarget={backdropRef} />
         <Text style={[styles.footer, { color: theme.colors.textMuted }]}>
           {t("builtWith")}
         </Text>
@@ -101,6 +111,11 @@ const styles = StyleSheet.create({
   /** Full-screen wrapper; the gradient lives in `BackgroundFX`. */
   screen: {
     flex: 1,
+  },
+  /** Blur target: fills the screen behind scrollable content so Android's
+   * `BlurView.blurTarget` can frost the gradient + blobs. */
+  backdrop: {
+    ...StyleSheet.absoluteFill,
   },
   /** Scroll container fills the safe area. */
   scroll: {

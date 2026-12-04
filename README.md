@@ -38,7 +38,8 @@ src/
       colors.ts            # Light/dark color tokens (rgba for glass translucency)
       typography.ts        # Typography, spacing, borderRadius design tokens
     components/
-      GlassSurface.tsx     # Native blur + frost fallback (cross-platform glass)
+      GlassBackdrop.tsx   # Android BlurTargetView so expo-blur actually frosts the background
+      GlassSurface.tsx    # Native blur + frost fallback (cross-platform glass)
     hooks/
       useReduceMotion.ts   # OS reduce-motion accessibility hook
     contexts/
@@ -81,7 +82,8 @@ src/
 The `useGlassStyles(theme, screenWidth, screenHeight, isRTL)` factory builds a `StyleSheet` tuned to the active theme, screen size, and layout direction:
 
 1. **`card`** — translucent `surface` color + 1px `border` stroke for a frosted-glass look.
-2. **`blurOverlay`** - `GlassSurface` pinned to the card bounds, in three tiers: real Liquid Glass on iOS 26+ (`@callstack/liquid-glass` in a native build), native blur on iOS / Android 12+, translucent frost on older Android and web.
+2. **`blurOverlay`** - `GlassSurface` pinned to the card bounds, in three tiers: real Liquid Glass on iOS 26+ (`@callstack/liquid-glass` in a native build), native blur on iOS / Android 12+ via `BlurTargetView` (`GlassBackdrop`), translucent frost on older Android and web.
+3. **`GlassBackdrop`** (`src/core/components/GlassBackdrop.tsx`) — wraps the screen background in an Android `BlurTargetView` so `BlurView.blurTarget` can actually frost the gradient + blobs instead of painting a flat tint (the Glassy UI Android pattern).
 3. **`glassGlow`** — oversized, absolutely-positioned, tinted oval behind the card edges for neon glow.
 4. **`accent`** — thin brand-colored bar at the top of the card.
 5. **`avatarWrap` + `avatarGlow`** — circular avatar with its own inner glow so it pops off the surface.

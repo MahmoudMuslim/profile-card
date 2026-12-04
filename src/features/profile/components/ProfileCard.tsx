@@ -39,9 +39,11 @@ interface ProfileCardProps {
   profile: Profile;
   socialLinks: readonly SocialLink[];
   onLinkPress?: (url: string) => void;
+  /** Blur target ref from `GlassBackdrop` (Android glass blur). */
+  blurTarget?: React.RefObject<any> | undefined;
 }
 
-function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
+function ProfileCard({ profile, socialLinks, onLinkPress, blurTarget }: ProfileCardProps) {
   const { name, role } = profile;
   const { theme, setTheme } = useTheme();
   const { language, isRTL, setLanguage, t } = useLanguage();
@@ -91,6 +93,7 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
           tint={theme.mode}
           intensity={30}
           style={styles.blurOverlay}
+          blurTarget={blurTarget}
         />
         {/* Top highlight: light catching the sheet of glass. */}
         <View style={styles.sheen} pointerEvents="none" />
