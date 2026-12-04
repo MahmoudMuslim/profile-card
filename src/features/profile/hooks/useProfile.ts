@@ -1,3 +1,3 @@
-import { useProfile } from "../state/ProfileContext";
+import { useProfile } from "../state/ProfileContext.tsx";
 
 export { useProfile };

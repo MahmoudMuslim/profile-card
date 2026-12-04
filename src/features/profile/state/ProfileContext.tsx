@@ -1,8 +1,10 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { Profile } from "../../../core/types/profile.types";
+import type { Profile, SocialLink } from "../../../core/types/profile.types.ts";
+import { socialLinks } from "../../../core/constants/index.ts";
 
 interface ProfileContextType {
   profile: Profile;
+  socialLinks: readonly SocialLink[];
   updateProfile: (updates: Partial<Profile>) => void;
 }
 
@@ -15,7 +17,8 @@ export function ProfileProvider({
 }) {
   const [profile, setProfile] = useState<Profile>({
     name: "Mahmoud Mostafa",
-    role: "Web Developer",
+    role: "Web Developer | Odoo Developer | Flutter Developer | Frappe Developer",
+    socialLinks,
   });
 
   const updateProfile = (updates: Partial<Profile>) => {
@@ -23,7 +26,7 @@ export function ProfileProvider({
   };
 
   return (
-    <ProfileContext.Provider value={{ profile, updateProfile }}>
+    <ProfileContext.Provider value={{ profile, socialLinks, updateProfile }}>
       {children}
     </ProfileContext.Provider>
   );
