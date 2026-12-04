@@ -1,15 +1,13 @@
 /**
- * @fileoverview Expo entry point.
+ * @fileoverview Expo entry point (package.json "main").
  *
- * Registers the app with Expo's AppRegistry under the name "ProfileCard".
- * Metro bundles this file and renders `<App />` from src/app/App.tsx.
- *
- * To run:
- *   npx expo start --lan      # LAN mode (device on same WiFi)
- *   npx expo start --tunnel   # Tunnel mode (ngrok, no WiFi needed)
+ * `registerRootComponent` is required: it registers the root component under
+ * the name "main", which is what Expo Go / dev-client looks for at launch.
+ * Registering a custom name (e.g. "ProfileCard") leaves "main" unregistered
+ * and shows the "App entry not found" error screen.
  */
 
-import { AppRegistry } from "react-native";
+import { registerRootComponent } from "expo";
 import App from "./src/app/App.tsx";
 
-AppRegistry.registerComponent("ProfileCard", () => App);
+registerRootComponent(App);
