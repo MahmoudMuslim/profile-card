@@ -12,25 +12,29 @@
  * Component tree:
  *   ThemeProvider
  *     └─ LanguageProvider
- *           └─ View (screen background)
- *                 ├─ StatusBar
- *                 └─ ProfileScreen
+ *           └─ ProfileProvider
+ *                 └─ View (screen background)
+ *                       ├─ StatusBar
+ *                       └─ ProfileScreen
  */
 
 import { StatusBar, StyleSheet, View } from "react-native";
 import { lightTheme } from "../core/theme/index.ts";
 import { ThemeProvider } from "../core/contexts/ThemeContext.tsx";
 import { LanguageProvider } from "../core/contexts/LanguageContext.tsx";
+import { ProfileProvider } from "../features/profile/state/ProfileContext.tsx";
 import ProfileScreen from "../features/profile/screens/ProfileScreen.tsx";
 
 function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <View style={styles.container}>
-          <StatusBar barStyle="dark-content" />
-          <ProfileScreen />
-        </View>
+        <ProfileProvider>
+          <View style={styles.container}>
+            <StatusBar barStyle="dark-content" />
+            <ProfileScreen />
+          </View>
+        </ProfileProvider>
       </LanguageProvider>
     </ThemeProvider>
   );
