@@ -82,13 +82,13 @@ src/
 The `useGlassStyles(theme, screenWidth, screenHeight, isRTL)` factory builds a `StyleSheet` tuned to the active theme, screen size, and layout direction:
 
 1. **`card`** — translucent `surface` color + 1px `border` stroke for a frosted-glass look.
-2. **`blurOverlay`** - `GlassSurface` pinned to the card bounds, in three tiers: real Liquid Glass on iOS 26+ (`@callstack/liquid-glass` in a native build), native blur on iOS / Android 12+ via `BlurTargetView` (`GlassBackdrop`), translucent frost on older Android and web.
+2. **`blurOverlay`** - `GlassSurface` pinned to the card bounds, in three tiers: real Liquid Glass on iOS 26+ (`@callstack/liquid-glass` in a native build), native blur on iOS / Android 12+ via `BlurTargetView` (`GlassBackdrop`), translucent frost on older Android and web. The blur tint follows the active theme (`light`/`dark`).
 3. **`GlassBackdrop`** (`src/core/components/GlassBackdrop.tsx`) — wraps the screen background in an Android `BlurTargetView` so `BlurView.blurTarget` can actually frost the gradient + blobs instead of painting a flat tint (the Glassy UI Android pattern).
-3. **`glassGlow`** — oversized, absolutely-positioned, tinted oval behind the card edges for neon glow.
-4. **`accent`** — thin brand-colored bar at the top of the card.
-5. **`avatarWrap` + `avatarGlow`** — circular avatar with its own inner glow so it pops off the surface.
-6. **`sheen`** — translucent highlight across the top third of the card (light catching the glass).
-7. **`glassGlow` + `glassGlowSecondary`** — tinted ellipses spilling from two corners, behind the card.
+4. **`glassGlow`** — oversized, absolutely-positioned, tinted oval behind the card edges for neon glow.
+5. **`accent`** — thin brand-colored bar at the top of the card.
+6. **`avatarWrap` + `avatarGlow`** — circular avatar with its own inner glow so it pops off the surface.
+7. **`sheen`** — translucent highlight across the top third of the card (light catching the glass).
+8. **`glassGlow` + `glassGlowSecondary`** — tinted ellipses spilling from two corners, behind the card.
 8. **`cardEdge`** — lit hairline along the top rim.
 9. **`socialButton`** — gradient glass link buttons with spring press feedback and a mirrored arrow.
 
