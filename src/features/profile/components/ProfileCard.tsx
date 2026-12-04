@@ -59,10 +59,9 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
   const { theme, toggleTheme } = useTheme();
   const { language, isRTL, setLanguage, t } = useLanguage();
   const { width: screenWidth } = useWindowDimensions();
-  const isCompact = screenWidth < 375;
 
   // Build liquid glass styles from the active theme + screen metrics.
-  const styles = useGlassStyles(theme, isCompact, isRTL);
+  const styles = useGlassStyles(theme, screenWidth, isRTL);
 
   // Shared animation value for press feedback on link buttons.
   const scaleAnim = new Animated.Value(1);

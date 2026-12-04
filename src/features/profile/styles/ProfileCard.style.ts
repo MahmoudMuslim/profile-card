@@ -26,7 +26,7 @@
  * returned styles to their components.
  */
 
-import { StyleSheet, useWindowDimensions } from "react-native";
+import { StyleSheet } from "react-native";
 import { BlurView } from "expo-blur";
 import type { Theme } from "../../../core/theme/index.ts";
 
@@ -35,16 +35,16 @@ import type { Theme } from "../../../core/theme/index.ts";
  * direction.
  *
  * @param theme - Active theme (colors, typography, spacing, borderRadius).
- * @param isCompact - True when the screen is narrow (< 375dp).
+ * @param screenWidth - Current window width (from useWindowDimensions).
  * @param isRTL - True when the layout direction is right-to-left.
  * @returns A StyleSheet object with glass-styled named styles.
  */
 export function useGlassStyles(
   theme: Theme,
-  isCompact: boolean,
+  screenWidth: number,
   isRTL: boolean,
 ) {
-  const { width: screenWidth } = useWindowDimensions();
+  const isCompact = screenWidth < 375;
   const cardPadding = isCompact ? theme.spacing.lg : theme.spacing.xxl;
   const cardMaxWidth = isCompact
     ? screenWidth - theme.spacing.md * 2
