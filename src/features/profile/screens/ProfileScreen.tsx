@@ -4,22 +4,27 @@
  * How it works:
  * 1. Reads `profile` and `socialLinks` from ProfileContext via `useProfile()`.
  * 2. Reads `theme` from ThemeContext (for dynamic background/text colors).
- * 3. Reads `language`/`isRTL`/`t` from LanguageContext (for translated strings).
+ * 3. Reads `language`/`isRTL`/`t` from LanguageContext (translated strings).
  * 4. Uses `useWindowDimensions()` to detect compact vs wide screens and applies
  *    responsive padding.
  * 5. Sets `StatusBar` bar style to match the active theme (dark-content on
  *    light mode, light-content on dark mode).
- * 6. Renders a header with translated greeting/subtitle, the ProfileCard, and
- *    a footer credit.
+ * 6. Renders a header, the ProfileCard, and a footer credit.
  *
  * Layout:
- * - Full-screen flex container colored by `theme.colors.background`.
- * - Header is centered above the card.
- * - ProfileCard handles its own internal glass styling.
- * - Footer shows "Built with React Native & Expo" (translated).
+ * - `ScrollView` (not a plain View) so the card + settings stay reachable on
+ *   short screens; content keeps its natural height and scrolls when needed.
+ * - Full-screen background colored by `theme.colors.background`.
  */
 
-import { StyleSheet, Text, View, useWindowDimensions, StatusBar } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  StatusBar,
+} from "react-native";
 import { spacing } from "../../../core/theme/index.ts";
 import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
 import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
@@ -29,7 +34,7 @@ import ProfileCard from "../components/ProfileCard.tsx";
 function ProfileScreen() {
   const { profile, socialLinks } = useProfile();
   const { theme } = useTheme();
-  const { language, isRTL, t } = useLanguage();
+  const { t } = useLanguage();
   const { width: screenWidth } = useWindowDimensions();
   const isCompact = screenWidth < 375;
 
@@ -39,23 +44,44 @@ function ProfileScreen() {
   );
 
   return (
-    <View style={[{ ...styles.container, backgroundColor: theme.colors.background }, { paddingHorizontal: isCompact ? spacing.md : spacing.xl }, { paddingTop: spacing.xxl }]}>
-      <View style={[styles.header, { marginBottom: isCompact ? spacing.lg : spacing.xl }]}>
-        <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>{t("greeting")}</Text>
-        <Text style={[styles.headerSubtitle, { color: theme.colors.textMuted }]}>{t("subtitle")}</Text>
+    <ScrollView
+      style={[styles.screen, { backgroundColor: theme.colors.background }]}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: isCompact ? spacing.md : spacing.xl,
+          paddingTop: spacing.xxl,
+          paddingBottom: spacing.xxl,
+          gap: isCompact ? spacing.lg : spacing.xl,
+        },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.header}>
+        <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
+          {t("greeting")}
+        </Text>
+        <Text style={[styles.headerSubtitle, { color: theme.colors.textMuted }]}>
+          {t("subtitle")}
+        </Text>
       </View>
       <ProfileCard profile={profile} socialLinks={socialLinks} />
       <Text style={[styles.footer, { color: theme.colors.textMuted }]}>
         {t("builtWith")}
       </Text>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  /** Full-screen flex container (background color applied dynamically). */
-  container: {
+  /** Scroll container filling the screen (background applied dynamically). */
+  screen: {
     flex: 1,
+  },
+  /** Scrollable content: grows to fill the viewport when content is short. */
+  container: {
+    flexGrow: 1,
+    justifyContent: "center",
   },
   /** Centered header above the card. */
   header: {

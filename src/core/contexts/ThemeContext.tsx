@@ -3,7 +3,8 @@
  *
  * How it works:
  * 1. `ThemeProvider` holds the current mode (`"light"` | `"dark"`) in React
- *    state and exposes `toggleTheme()` to flip between them.
+ *    state and exposes `setTheme(mode)` (used by the radio buttons) and
+ *    `toggleTheme()` (flip between modes).
  * 2. It computes the active `Theme` object via `getTheme(mode)` and passes
  *    `{ theme, toggleTheme, getColors }` down through React Context.
  * 3. `useTheme()` reads the context and throws a clear error if used outside
@@ -26,6 +27,8 @@ import { getTheme, lightTheme } from "../../core/theme/index.ts";
 
 interface ThemeContextType {
   theme: Theme;
+  /** Set an explicit mode (used by the radio buttons). */
+  setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
   getColors: () => ThemeColors;
 }
@@ -48,7 +51,9 @@ export function ThemeProvider({
   const getColors = () => currentTheme.colors;
 
   return (
-    <ThemeContext.Provider value={{ theme: currentTheme, toggleTheme, getColors }}>
+    <ThemeContext.Provider
+      value={{ theme: currentTheme, setTheme: setMode, toggleTheme, getColors }}
+    >
       {children}
     </ThemeContext.Provider>
   );

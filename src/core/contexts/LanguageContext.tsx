@@ -20,7 +20,7 @@
  *
  * Translations dictionary (`translations`):
  *   Keys shared by both languages: appTitle, greeting, subtitle, online,
- *   linkedin, hint, themeToggle, languageToggle, languageEN, languageAR,
+ *   linkedin, hint, appearance, light, dark, language, languageEN, languageAR,
  *   builtWith.
  *
  * Usage:
@@ -60,7 +60,10 @@ const translations = {
     online: "Online",
     linkedin: "LinkedIn",
     hint: "Tap any link to open my profile",
-    themeToggle: "Toggle Theme",
+    appearance: "Appearance",
+    light: "Light",
+    dark: "Dark",
+    language: "Language",
     languageToggle: "Toggle Language",
     languageEN: "English",
     languageAR: "Arabic",
@@ -73,7 +76,10 @@ const translations = {
     online: "متصل",
     linkedin: "لينكد إن",
     hint: "اضغط على أي رابط لفتح حسابي",
-    themeToggle: "تبديل السمة",
+    appearance: "المظهر",
+    light: "فاتح",
+    dark: "داكن",
+    language: "اللغة",
     languageToggle: "تغيير اللغة",
     languageEN: "الإنجليزية",
     languageAR: "العربية",

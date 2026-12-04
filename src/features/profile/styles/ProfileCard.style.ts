@@ -22,8 +22,8 @@
  *   `scaleX: -1`.
  *
  * The function returns a `StyleSheet` object keyed by style name. Callers
- * destructure `useGlassStyles(theme, isCompact, isRTL)` and apply the
- * returned styles to their components.
+ * pass `useGlassStyles(theme, screenWidth, isRTL)` and apply the returned
+ * styles to their components (or forward them to child components).
  */
 
 import { StyleSheet } from "react-native";
@@ -225,6 +225,14 @@ export function useGlassStyles(
       backgroundColor: theme.colors.primaryLight,
       borderColor: theme.colors.primary,
     },
+    /** Row wrapper inside a link button (kept separate so it can animate). */
+    socialButtonContent: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: theme.spacing.md,
+      width: "100%",
+    },
     /** Social platform icon (emoji). */
     icon: {
       fontSize: 22,
@@ -244,8 +252,96 @@ export function useGlassStyles(
       textAlign: "center",
       marginTop: theme.spacing.md,
     },
+    /** Stack of radio groups (appearance + language). */
+    settings: {
+      width: "100%",
+      marginTop: theme.spacing.lg,
+      gap: theme.spacing.lg,
+    },
+    /** One labelled radio group. */
+    settingsGroup: {
+      width: "100%",
+      gap: theme.spacing.xs,
+    },
+    /** Section label above a radio group ("Appearance", "Language"). */
+    settingsLabel: {
+      ...theme.typography.caption,
+      color: theme.colors.textMuted,
+      textTransform: "uppercase",
+      letterSpacing: 1.2,
+      textAlign: isRTL ? "right" : "left",
+    },
+    /** Radio track: translucent pill containing the options. */
+    segmented: {
+      flexDirection: "row",
+      width: "100%",
+      padding: 4,
+      gap: 4,
+      borderRadius: theme.borderRadius.full,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.surfaceElevated,
+    },
+    /** Single radio option (inactive state). */
+    segment: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: theme.spacing.xs,
+      paddingVertical: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.xs,
+      borderRadius: theme.borderRadius.full,
+      borderWidth: 1,
+      borderColor: "transparent",
+    },
+    /** Active radio option: brand-tinted pill with border + soft shadow. */
+    segmentActive: {
+      backgroundColor: theme.colors.primaryLight,
+      borderColor: theme.colors.primary,
+      shadowColor: theme.colors.primary,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.2,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    /** Radio ring (outer circle). */
+    radioOuter: {
+      width: 16,
+      height: 16,
+      borderRadius: 8,
+      borderWidth: 1.5,
+      borderColor: theme.colors.textMuted,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    /** Radio ring when its option is selected. */
+    radioOuterActive: {
+      borderColor: theme.colors.primary,
+    },
+    /** Filled dot inside the selected radio ring. */
+    radioInner: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: theme.colors.primary,
+    },
+    /** Radio option label (inactive). */
+    segmentLabel: {
+      ...theme.typography.small,
+      color: theme.colors.textSecondary,
+      flexShrink: 1,
+    },
+    /** Radio option label (selected): higher contrast + bolder. */
+    segmentLabelActive: {
+      color: theme.colors.textPrimary,
+      fontWeight: "700",
+    },
   });
 }
+
+/** Style object returned by `useGlassStyles`, shared with child components. */
+export type GlassStyles = ReturnType<typeof useGlassStyles>;
 
 /** Re-export BlurView so consumers import it from this module. */
 export { BlurView };

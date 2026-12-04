@@ -7,9 +7,9 @@ React Native profile card component with **liquid glass UI**, **dark/light theme
 | Feature | Description |
 |---------|-------------|
 | **Liquid glass UI** | Translucent card surface with `expo-blur` backdrop blur, layered neon glow, and soft shadows |
-| **Dark / Light theme** | Toggle button switches themes; `StatusBar` contrast adapts automatically |
-| **EN / AR language** | Toggle button switches English ↔ Arabic; `I18nManager.forceRTL` flips layout for Arabic |
-| **Responsive** | Card width, avatar size, and padding adapt to compact vs. wide screens via `useWindowDimensions` + `Dimensions` |
+| **Dark / Light theme** | Radio buttons select Light or Dark; `StatusBar` contrast adapts automatically |
+| **EN / AR language** | Radio buttons switch English ↔ Arabic; `I18nManager.forceRTL` flips layout for Arabic |
+| **Responsive** | Card width, avatar size, and padding adapt to compact vs. wide screens via `useWindowDimensions` |
 | **ProfileCard component** | Presentational UI: avatar initial, online status pill, name, role, social link buttons |
 | **TypeScript** | Typed `Profile` and `SocialLink` interfaces throughout |
 | **State management** | `ProfileContext` (React Context) + `useProfile` hook |
@@ -21,14 +21,13 @@ React Native profile card component with **liquid glass UI**, **dark/light theme
 ## Project structure
 
 ```
-index.js                    # Expo entry point (AppRegistry)
-App.tsx                     # Re-exports src/app/App.tsx
+index.js                    # Expo entry point (registerRootComponent)
 app.json                    # Expo config
 package.json                # Dependencies + scripts
 tsconfig.json               # TypeScript config
 README.md                   # This file
 src/
-  app/App.tsx              # Root wrapper with ThemeProvider + LanguageProvider
+  app/App.tsx              # Root wrapper: Theme + Language + Profile providers
   core/
     theme/
       index.ts             # Theme interface + light/dark themes + getTheme()
@@ -45,7 +44,9 @@ src/
   features/profile/
     index.ts               # Barrel exports for the feature
     components/
-      ProfileCard.tsx      # Glass card + social links + theme/language toggles
+      ProfileCard.tsx      # Glass card + social links + radio groups
+      RadioGroup.tsx       # Segmented radio buttons (theme + language)
+      SocialLinkButton.tsx # Link button with its own press animation
     screens/
       ProfileScreen.tsx    # Responsive screen container
     state/
@@ -59,7 +60,7 @@ src/
 ## How it works
 
 ### Liquid glass effect (`src/features/profile/styles/ProfileCard.style.ts`)
-The `useGlassStyles(theme, isCompact, isRTL)` factory builds a `StyleSheet` tuned to the active theme, screen width, and layout direction:
+The `useGlassStyles(theme, screenWidth, isRTL)` factory builds a `StyleSheet` tuned to the active theme, screen width, and layout direction:
 
 1. **`card`** — translucent `surface` color + 1px `border` stroke for a frosted-glass look.
 2. **`blurOverlay`** — `expo-blur` `BlurView` pinned to card bounds via `absoluteFill`, frosting whatever is behind.
@@ -70,8 +71,8 @@ The `useGlassStyles(theme, isCompact, isRTL)` factory builds a `StyleSheet` tune
 
 ### Dark/Light theme (`src/core/theme/` + `src/core/contexts/ThemeContext.tsx`)
 - `ThemeMode` is `"light" \| "dark"`; `Theme` bundles colors, typography, spacing, borderRadius.
-- `ThemeProvider` holds the mode in React state and exposes `toggleTheme()`.
-- `useTheme()` returns `{ theme, toggleTheme, getColors }`.
+- `ThemeProvider` holds the mode in React state and exposes `setTheme(mode)` and `toggleTheme()`.
+- `useTheme()` returns `{ theme, setTheme, toggleTheme, getColors }`.
 - All colors use `rgba()` with alpha so the glass effect persists in both modes.
 - `StatusBar` bar style switches automatically (`dark-content` on light, `light-content` on dark).
 
@@ -81,7 +82,7 @@ The `useGlassStyles(theme, isCompact, isRTL)` factory builds a `StyleSheet` tune
 - Components read `isRTL` to flip `textAlign` and mirror social icons via `scaleX: -1`.
 - Full bilingual translation dictionary (English + Arabic).
 
-### Responsive (`useWindowDimensions` + `Dimensions`)
+### Responsive (`useWindowDimensions`)
 - Card `maxWidth` clamps at 360dp on wide screens; fills width minus margins on narrow screens.
 - Avatar size: 88dp (compact) / 104dp (wide); avatar text: 36dp / 44dp.
 - Screen padding and card padding scale with screen width.

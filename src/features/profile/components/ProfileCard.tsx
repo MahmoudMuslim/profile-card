@@ -2,10 +2,12 @@
  * @fileoverview ProfileCard component — the main liquid glass profile card.
  *
  * Architecture:
- * - Receives `profile` (name, role, socialLinks) and `socialLinks` array as props.
- * - Reads `theme` from ThemeContext (colors + toggleTheme) and `language` from
- *   LanguageContext (isRTL + translation function `t`).
- * - Builds responsive glass styles via `useGlassStyles(theme, isCompact, isRTL)`.
+ * - Receives `profile` (name, role) and `socialLinks` array as props.
+ * - Reads `theme`/`setTheme` from ThemeContext and `language`/`isRTL`/`t` from
+ *   LanguageContext.
+ * - Builds responsive glass styles via `useGlassStyles(theme, screenWidth, isRTL)`
+ *   and passes them to the child components (`SocialLinkButton`, `RadioGroup`)
+ *   so every visual token stays in one place.
  *
  * Liquid glass rendering order (z-order):
  *   1. `card` — translucent surface container
@@ -14,39 +16,28 @@
  *   4. `glassGlow` — oversized neon glow behind card edges
  *   5. `header` content — avatar + status + name + role
  *   6. `divider` — hairline separator
- *   7. `socialContainer` — array of link buttons
+ *   7. social link buttons
  *   8. `hint` — caption
- *   9. Theme/Language toggle buttons at the bottom
+ *   9. `settings` — Appearance + Language radio groups
  *
- * Interactions:
- * - Link buttons: press opens the URL via `Linking.openURL()` with an animated
- *   scale press-down effect (Animated.timing 0.97 → 1).
- * - Theme toggle: flips light/dark mode and adjusts StatusBar bar style.
- * - Language toggle: flips en ↔ ar and forces RTL/LTR via I18nManager.
- *
- * RTL handling:
- * - Social icons are mirrored with `scaleX: -1` when `isRTL` is true.
- * - Label textAlign flips between right/left.
+ * State controls:
+ * - Theme radio: Light / Dark → `setTheme(mode)`.
+ * - Language radio: English / Arabic → `setLanguage("en" | "ar")`, which also
+ *   flips native RTL through `I18nManager`.
  *
  * Responsiveness:
  * - `isCompact` (screenWidth < 375dp via `useWindowDimensions`) reduces avatar
- *   size and padding.
+ *   size and padding (handled inside `useGlassStyles`).
  */
 
-import {
-  Linking,
-  Pressable,
-  Text,
-  View,
-  Animated,
-  StatusBar,
-  I18nManager,
-  useWindowDimensions,
-} from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import { BlurView, useGlassStyles } from "../styles/ProfileCard.style.ts";
 import type { Profile, SocialLink } from "../../../core/types/profile.types.ts";
+import type { ThemeMode } from "../../../core/theme/index.ts";
 import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
 import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
+import SocialLinkButton from "./SocialLinkButton.tsx";
+import RadioGroup, { type RadioOption } from "./RadioGroup.tsx";
 
 interface ProfileCardProps {
   profile: Profile;
@@ -56,52 +47,22 @@ interface ProfileCardProps {
 
 function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
   const { name, role } = profile;
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { language, isRTL, setLanguage, t } = useLanguage();
   const { width: screenWidth } = useWindowDimensions();
 
   // Build liquid glass styles from the active theme + screen metrics.
   const styles = useGlassStyles(theme, screenWidth, isRTL);
 
-  // Shared animation value for press feedback on link buttons.
-  const scaleAnim = new Animated.Value(1);
-
-  /**
-   * Opens a social link URL with a press-down animation.
-   * Falls back to an optional onLinkPress callback if provided.
-   */
-  const handleLinkPress = (url: string) => {
-    Animated.sequence([
-      Animated.timing(scaleAnim, {
-        toValue: 0.95,
-        duration: 100,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scaleAnim, {
-        toValue: 1,
-        duration: 100,
-        useNativeDriver: true,
-      }),
-    ]).start();
-    if (onLinkPress) {
-      onLinkPress(url);
-    } else {
-      Linking.openURL(url).catch(() => {});
-    }
-  };
-
-  /** Toggles light/dark theme and updates StatusBar contrast. */
-  const handleThemeToggle = () => {
-    toggleTheme();
-    StatusBar.setBarStyle(
-      theme.mode === "light" ? "light-content" : "dark-content",
-    );
-  };
-
-  /** Toggles English ↔ Arabic and forces native RTL/LTR layout. */
-  const handleLanguageToggle = () => {
-    setLanguage(language === "en" ? "ar" : "en");
-  };
+  // Radio options are rebuilt each render so labels follow the active language.
+  const themeOptions: RadioOption[] = [
+    { value: "light", label: t("light"), icon: "☀️" },
+    { value: "dark", label: t("dark"), icon: "🌙" },
+  ];
+  const languageOptions: RadioOption[] = [
+    { value: "en", label: t("languageEN"), icon: "🇬🇧" },
+    { value: "ar", label: t("languageAR"), icon: "🇸🇦" },
+  ];
 
   return (
     <View style={styles.root}>
@@ -121,7 +82,7 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
               <Text style={styles.avatarText}>{name.charAt(0)}</Text>
             </View>
           </View>
-          {/* Online status pill with animated dot. */}
+          {/* Online status pill with status dot. */}
           <View style={styles.status}>
             <View style={styles.statusDot} />
             <Text style={styles.statusText}>{t("online")}</Text>
@@ -133,62 +94,36 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
         <View style={styles.divider} />
         <View style={styles.socialContainer}>
           {socialLinks.map((link) => (
-            <Pressable
+            <SocialLinkButton
               key={link.id}
-              style={[
-                styles.socialButton,
-                link.color === theme.colors.primary
-                  ? styles.socialButtonActive
-                  : null,
-              ]}
-              onPressIn={() => {
-                Animated.timing(scaleAnim, {
-                  toValue: 0.97,
-                  duration: 80,
-                  useNativeDriver: true,
-                }).start();
-              }}
-              onPressOut={() => {
-                Animated.timing(scaleAnim, {
-                  toValue: 1,
-                  duration: 80,
-                  useNativeDriver: true,
-                }).start();
-              }}
-              onPress={() => handleLinkPress(link.url)}
-            >
-              <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-                <Text
-                  style={[
-                    styles.icon,
-                    { color: link.color },
-                    { transform: [{ scaleX: isRTL ? -1 : 1 }] },
-                  ]}
-                >
-                  {link.icon}
-                </Text>
-                <Text
-                  style={[
-                    styles.label,
-                    { color: link.color },
-                    { textAlign: isRTL ? "right" : "left" },
-                  ]}
-                >
-                  {link.label}
-                </Text>
-              </Animated.View>
-            </Pressable>
+              link={link}
+              styles={styles}
+              isRTL={isRTL}
+              onLinkPress={onLinkPress}
+            />
           ))}
-        </View>
-        <Text style={styles.hint}>{t("hint")}</Text>
-        {/* Bottom action row: theme + language toggles. */}
-        <View style={{ marginTop: theme.spacing.md, flexDirection: "row", gap: theme.spacing.sm }}>
-          <Pressable style={[styles.socialButton, { backgroundColor: theme.colors.surface }]} onPress={handleThemeToggle}>
-            <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{theme.mode === "light" ? "🌙 " + t("themeToggle") : "☀️ " + t("themeToggle")}</Text>
-          </Pressable>
-          <Pressable style={[styles.socialButton, { backgroundColor: theme.colors.surface }]} onPress={handleLanguageToggle}>
-            <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{language === "en" ? "🇸🇦 " + t("languageAR") : "🇬🇧 " + t("languageEN")}</Text>
-          </Pressable>
+          <Text style={styles.hint}>{t("hint")}</Text>
+          {/* Exclusive choices rendered as segmented radio buttons. */}
+          <View style={styles.settings}>
+            <View style={styles.settingsGroup}>
+              <Text style={styles.settingsLabel}>{t("appearance")}</Text>
+              <RadioGroup
+                options={themeOptions}
+                value={theme.mode}
+                onChange={(value) => setTheme(value as ThemeMode)}
+                styles={styles}
+              />
+            </View>
+            <View style={styles.settingsGroup}>
+              <Text style={styles.settingsLabel}>{t("language")}</Text>
+              <RadioGroup
+                options={languageOptions}
+                value={language}
+                onChange={(value) => setLanguage(value as "en" | "ar")}
+                styles={styles}
+              />
+            </View>
+          </View>
         </View>
       </View>
     </View>
