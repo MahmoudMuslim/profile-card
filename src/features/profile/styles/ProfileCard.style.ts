@@ -26,11 +26,9 @@
  * returned styles to their components.
  */
 
-import { StyleSheet, Dimensions } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
 import { BlurView } from "expo-blur";
 import type { Theme } from "../../../core/theme/index.ts";
-
-const { width: screenWidth } = Dimensions.get("window");
 
 /**
  * Creates a StyleSheet tuned to the active theme, screen size, and layout
@@ -46,6 +44,7 @@ export function useGlassStyles(
   isCompact: boolean,
   isRTL: boolean,
 ) {
+  const { width: screenWidth } = useWindowDimensions();
   const cardPadding = isCompact ? theme.spacing.lg : theme.spacing.xxl;
   const cardMaxWidth = isCompact
     ? screenWidth - theme.spacing.md * 2

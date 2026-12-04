@@ -7,7 +7,8 @@
  *    layer so every descendant can consume theme and language context.
  * 2. Renders `StatusBar` at the top with the default light-theme bar style;
  *    individual screens override it via `StatusBar.setBarStyle()` on mount.
- * 3. Renders `ProfileScreen` as the root content.
+ * 3. Renders `ProfileScreen` as the root content (it sets the dynamic
+ *    background color via its own `useTheme()` hook).
  *
  * Component tree:
  *   ThemeProvider
@@ -41,7 +42,7 @@ function App() {
 }
 
 const styles = StyleSheet.create({
-  /** Full-screen root container colored with the light-theme background. */
+  /** Full-screen root container (background set dynamically by ProfileScreen). */
   container: {
     flex: 1,
     backgroundColor: lightTheme.colors.background,

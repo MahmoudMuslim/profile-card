@@ -29,7 +29,8 @@
  * - Label textAlign flips between right/left.
  *
  * Responsiveness:
- * - `isCompact` (screenWidth < 375dp) reduces avatar size and padding.
+ * - `isCompact` (screenWidth < 375dp via `useWindowDimensions`) reduces avatar
+ *   size and padding.
  */
 
 import {
@@ -40,7 +41,7 @@ import {
   Animated,
   StatusBar,
   I18nManager,
-  Dimensions,
+  useWindowDimensions,
 } from "react-native";
 import { BlurView, useGlassStyles } from "../styles/ProfileCard.style.ts";
 import type { Profile, SocialLink } from "../../../core/types/profile.types.ts";
@@ -57,7 +58,7 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
   const { name, role } = profile;
   const { theme, toggleTheme } = useTheme();
   const { language, isRTL, setLanguage, t } = useLanguage();
-  const { width: screenWidth } = Dimensions.get("window");
+  const { width: screenWidth } = useWindowDimensions();
   const isCompact = screenWidth < 375;
 
   // Build liquid glass styles from the active theme + screen metrics.
