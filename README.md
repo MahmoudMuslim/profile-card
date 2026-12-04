@@ -1,6 +1,6 @@
 # ProfileCard
 
-React Native profile card component with **liquid glass UI**, **dark/light theme modes**, and **AR/EN (RTL/LTR) language support**. Built with Expo 58, React Native 0.88, React 19, and TypeScript. Runs in Expo Go with no native rebuild.
+React Native profile card component with **liquid glass UI**, **dark/light theme modes**, and **AR/EN (RTL/LTR) language support**. Built with Expo 58, React Native 0.88, React 19, and TypeScript. Runs in Expo Go with no native rebuild; Apple's real Liquid Glass (`@callstack/liquid-glass`) switches on automatically in a native iOS 26+ build.
 
 ## Features
 
@@ -8,7 +8,7 @@ React Native profile card component with **liquid glass UI**, **dark/light theme
 |---------|-------------|
 | **Liquid glass UI** | Translucent card, blur + frost, gradient ring, sheen, animated gloss, corner glows |
 | **Animations & VFX** | Spring entrance, shimmer sweep, breathing avatar glow, pulsing status dot, floating background blobs, staggered links, press springs |
-| **Cross-platform glass** | Native blur on iOS / Android 12+, translucent frost fallback elsewhere (`GlassSurface`) |
+| **Cross-platform glass** | Real Liquid Glass on iOS 26+ (`@callstack/liquid-glass`), native blur on iOS / Android 12+, translucent frost fallback elsewhere (`GlassSurface`) |
 | **Reduce motion** | Honors the OS accessibility setting: loops are skipped, content renders in its final state |
 | **Dark / Light theme** | Radio buttons select Light or Dark; `StatusBar` contrast adapts automatically |
 | **EN / AR language** | Radio buttons switch English ↔ Arabic; layout mirrors instantly from `isRTL` (no reload) |
@@ -52,23 +52,26 @@ src/
   features/profile/
     index.ts               # Barrel exports for the feature
     components/
-      ProfileCard.tsx      # Composition + animation owner
+      ProfileCard.tsx      # Composition root (wires parts + animations)
       CardAvatar.tsx       # Glow, gradient ring, initial, live badge
       StatusPill.tsx       # Online pill with pulsing dot
       SettingsPanel.tsx    # Appearance + language radio groups
       RadioGroup.tsx       # Segmented radios with press spring
       SocialLinkButton.tsx # Gradient link button + staggered reveal
     screens/
-      ProfileScreen.tsx    # Scrollable screen, safe areas, floating blobs
+      ProfileScreen.tsx    # Scroll container, safe areas, header/footer
+      BackgroundFX.tsx     # Themed gradient + drifting blobs (VFX layer)
     state/
       ProfileContext.tsx   # Profile state provider + useProfile hook
     hooks/
       useProfile.ts        # useProfile hook re-export
+      useCardAnimations.ts # Card animation values + loops (reduce-motion aware)
     styles/
       ProfileCard.style.ts # Barrel re-export (stable import path)
       useGlassStyles.ts    # Composes the StyleSheet from the modules below
       primitives.ts        # Responsive maths + RTL helpers
-      card.styles.ts       # Card shell, glows, highlights, header
+      card.styles.ts       # Card shell, glows, highlights, name, chips
+      avatar.styles.ts     # Avatar layers + online status pill
       control.styles.ts    # Social buttons + radio groups
 ```
 
@@ -78,7 +81,7 @@ src/
 The `useGlassStyles(theme, screenWidth, screenHeight, isRTL)` factory builds a `StyleSheet` tuned to the active theme, screen size, and layout direction:
 
 1. **`card`** — translucent `surface` color + 1px `border` stroke for a frosted-glass look.
-2. **`blurOverlay`** — `GlassSurface` pinned to the card bounds: native blur on iOS / Android 12+, translucent frost on older Android and web.
+2. **`blurOverlay`** - `GlassSurface` pinned to the card bounds, in three tiers: real Liquid Glass on iOS 26+ (`@callstack/liquid-glass` in a native build), native blur on iOS / Android 12+, translucent frost on older Android and web.
 3. **`glassGlow`** — oversized, absolutely-positioned, tinted oval behind the card edges for neon glow.
 4. **`accent`** — thin brand-colored bar at the top of the card.
 5. **`avatarWrap` + `avatarGlow`** — circular avatar with its own inner glow so it pops off the surface.
@@ -162,6 +165,7 @@ Your computer's IP is shown in the terminal when the bundler starts (e.g. `192.1
 - Expo 58
 - React 19
 - TypeScript 5.6
-- `expo-blur` ~58.0.6 (liquid glass backdrop)
+- `@callstack/liquid-glass` 0.8.2 (real Liquid Glass on iOS 26+; native build only)
+- `expo-blur` ~58.0.6 (blur fallback on iOS / Android 12+)
 - `expo-linear-gradient` ~58.0.4 (gradient glows, rings, accents)
 - `react-native-safe-area-context` ~5.11.1 (safe areas)

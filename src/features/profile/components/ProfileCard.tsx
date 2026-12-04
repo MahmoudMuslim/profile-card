@@ -1,5 +1,5 @@
 /**
- * @fileoverview ProfileCard — composition + animation owner.
+ * @fileoverview ProfileCard — composition root.
  *
  * The card is assembled from small parts so each file stays readable:
  * - `CardAvatar`   — glow, gradient ring, initial, live badge.
@@ -12,27 +12,27 @@
  *   corner glows → card shell → blur/frost → sheen → animated gloss →
  *   lit rim → gradient accent → header → divider → links → settings.
  *
- * Animations (transform/opacity only, all native-driven):
+ * Animations (transform/opacity only, all native-driven) are owned by
+ * `useCardAnimations()` in `hooks/useCardAnimations.ts`:
  * - `appear`: card springs in (fade + rise + slight scale) on mount.
  * - `shimmer`: diagonal gloss band sweeps across the glass every few seconds.
  * - `breathe`: avatar glow scales/fades slowly.
  * - `pulse`: green halo behind the status dot expands and fades.
- * Every loop is stopped in the effect cleanup and skipped when the OS
- * "reduce motion" setting is on.
+ * Every loop is stopped on unmount and skipped when the OS "reduce motion"
+ * setting is on.
  *
  * Responsiveness / RTL: metrics and direction helpers come from
  * `useGlassStyles(theme, width, height, isRTL)`.
  */
 
-import { useEffect, useRef } from "react";
-import { Animated, Easing, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Text, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useGlassStyles } from "../styles/ProfileCard.style.ts";
 import type { Profile, SocialLink } from "../../../core/types/profile.types.ts";
 import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
 import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
-import { useReduceMotion } from "../../../core/hooks/useReduceMotion.ts";
 import { GlassSurface } from "../../../core/components/GlassSurface.tsx";
+import useCardAnimations from "../hooks/useCardAnimations.ts";
 import CardAvatar from "./CardAvatar.tsx";
 import StatusPill from "./StatusPill.tsx";
 import SettingsPanel from "./SettingsPanel.tsx";
@@ -52,86 +52,9 @@ function ProfileCard({ profile, socialLinks, onLinkPress }: ProfileCardProps) {
 
   // Build liquid glass styles from the active theme + screen metrics + RTL.
   const styles = useGlassStyles(theme, screenWidth, screenHeight, isRTL);
-  const reduceMotion = useReduceMotion();
 
-  // Animation values (all transform/opacity only → native driver).
-  const appear = useRef(new Animated.Value(0)).current;
-  const shimmer = useRef(new Animated.Value(0)).current;
-  const breathe = useRef(new Animated.Value(0)).current;
-  const pulse = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    // Respect the OS "reduce motion" setting: show the final state, no loops.
-    if (reduceMotion) {
-      appear.setValue(1);
-      return;
-    }
-
-    // Entrance: spring the whole card in once.
-    Animated.spring(appear, {
-      toValue: 1,
-      friction: 9,
-      tension: 55,
-      useNativeDriver: true,
-    }).start();
-
-    const loops = [
-      // Shimmer: sweep the diagonal gloss, pause, repeat.
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(1600),
-          Animated.timing(shimmer, {
-            toValue: 1,
-            duration: 1500,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(shimmer, {
-            toValue: 0,
-            duration: 0,
-            useNativeDriver: true,
-          }),
-        ]),
-      ),
-      // Breathe: avatar glow inhales/exhales.
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(breathe, {
-            toValue: 1,
-            duration: 2400,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(breathe, {
-            toValue: 0,
-            duration: 2400,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ]),
-      ),
-      // Pulse: status halo expands and fades.
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulse, {
-            toValue: 1,
-            duration: 1400,
-            easing: Easing.out(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(pulse, {
-            toValue: 0,
-            duration: 0,
-            useNativeDriver: true,
-          }),
-        ]),
-      ),
-    ];
-    loops.forEach((loop) => loop.start());
-
-    // Stop the loops when motion is reduced or the card unmounts.
-    return () => loops.forEach((loop) => loop.stop());
-  }, [appear, breathe, pulse, shimmer, reduceMotion]);
+  // Animation values + loops live in the hook (see hooks/useCardAnimations.ts).
+  const { appear, shimmer, breathe, pulse } = useCardAnimations();
 
   // "Web Developer | Odoo | ..." → one chip per skill.
   const skills = role

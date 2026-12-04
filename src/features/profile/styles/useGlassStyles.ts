@@ -1,9 +1,10 @@
 /**
  * @fileoverview Composes the liquid glass StyleSheet.
  *
- * The factory is split across three modules:
+ * The factory is split across four modules:
  * - `primitives.ts` — responsive maths, RTL helpers, theme-derived tints.
- * - `card.styles.ts` — card shell, glows, highlights, avatar, status, chips.
+ * - `card.styles.ts` — card shell, glows, highlights, name, chips, divider.
+ * - `avatar.styles.ts` — avatar layers + online status pill.
  * - `control.styles.ts` — social buttons and radio groups.
  *
  * `useGlassStyles` merges them into one `StyleSheet` so callers keep a single
@@ -17,6 +18,7 @@
 import type { Theme } from "../../../core/theme/index.ts";
 import { getStyleContext } from "./primitives.ts";
 import { createCardStyles } from "./card.styles.ts";
+import { createAvatarStyles } from "./avatar.styles.ts";
 import { createControlStyles } from "./control.styles.ts";
 
 /**
@@ -39,6 +41,7 @@ export function useGlassStyles(
 
   return {
     ...createCardStyles(ctx),
+    ...createAvatarStyles(ctx),
     ...createControlStyles(ctx),
   };
 }

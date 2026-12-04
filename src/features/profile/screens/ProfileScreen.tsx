@@ -8,31 +8,17 @@
  * 4. Uses `useSafeAreaInsets()` (react-native-safe-area-context) so content
  *    never sits under the notch, status bar, or gesture navigation.
  * 5. Uses `useWindowDimensions()` for responsive padding and type scale.
- * 6. Paints a two-stop themed `LinearGradient` background plus three large,
- *    slowly drifting brand-colored blobs behind the card. The blobs are what
- *    the card's glass surface blurs, so the glass actually refracts color.
- * 7. Wraps everything in a `ScrollView` so tiny screens can scroll, while
+ * 6. Renders `<BackgroundFX />` behind everything: the themed gradient plus
+ *    drifting brand blobs the card's glass surface frosts.
+ * 7. Wraps content in a `ScrollView` so tiny screens can scroll, while
  *    `flexGrow: 1` + `justifyContent: "center"` keeps normal screens centered.
- *
- * Animations:
- * - `drift` (0 ↔ 1, 7s each way) slowly floats the background blobs around the
- *   card. Transform/opacity only, so it runs on the native driver.
  *
  * Safe areas: the ScrollView's content container adds
  * `insets.top` / `insets.bottom` to its padding, so the layout adapts to any
  * device without hardcoded guesses.
  */
 
-import { useEffect, useRef } from "react";
-import {
-  Animated,
-  Easing,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { spacing } from "../../../core/theme/index.ts";
@@ -40,7 +26,7 @@ import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
 import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
 import { useProfile } from "../hooks/useProfile.ts";
 import ProfileCard from "../components/ProfileCard.tsx";
-import { useReduceMotion } from "../../../core/hooks/useReduceMotion.ts";
+import BackgroundFX from "./BackgroundFX.tsx";
 
 function ProfileScreen() {
   const { profile, socialLinks } = useProfile();
@@ -53,109 +39,13 @@ function ProfileScreen() {
   const isShort = height < 700;
   const gap = isCompact || isShort ? spacing.md : spacing.lg;
 
-  // Slow background drift (0 ↔ 1). One value drives all three blobs.
-  const drift = useRef(new Animated.Value(0)).current;
-  const reduceMotion = useReduceMotion();
-
-  useEffect(() => {
-    if (reduceMotion) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(drift, {
-          toValue: 1,
-          duration: 7000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(drift, {
-          toValue: 0,
-          duration: 7000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [drift, reduceMotion]);
-
-  const textDirection = { writingDirection: isRTL ? ("rtl" as const) : ("ltr" as const) };
+  const textDirection = {
+    writingDirection: isRTL ? ("rtl" as const) : ("ltr" as const),
+  };
 
   return (
-    <LinearGradient
-      colors={theme.colors.backgroundGradient}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.screen}
-    >
-      {/* Background blobs: the colored "liquid" the glass card blurs. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.blob,
-          styles.blobTop,
-          {
-            backgroundColor: theme.colors.primaryLight,
-            transform: [
-              {
-                translateY: drift.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, -26],
-                }),
-              },
-              {
-                translateX: drift.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, 18],
-                }),
-              },
-            ],
-          },
-        ]}
-      />
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.blob,
-          styles.blobBottom,
-          {
-            backgroundColor: theme.colors.primaryLight,
-            transform: [
-              {
-                translateY: drift.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, 24],
-                }),
-              },
-              {
-                translateX: drift.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, -14],
-                }),
-              },
-            ],
-          },
-        ]}
-      />
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.blob,
-          styles.blobMid,
-          {
-            // Cyan end of the brand gradient, at low alpha (hex + "22").
-            backgroundColor: theme.colors.brandGradient[1] + "22",
-            transform: [
-              {
-                scale: drift.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [1, 1.12],
-                }),
-              },
-            ],
-          },
-        ]}
-      />
+    <View style={styles.screen}>
+      <BackgroundFX />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -203,12 +93,12 @@ function ProfileScreen() {
           {t("builtWith")}
         </Text>
       </ScrollView>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  /** Full-screen wrapper (themed gradient behind everything). */
+  /** Full-screen wrapper; the gradient lives in `BackgroundFX`. */
   screen: {
     flex: 1,
   },
@@ -220,36 +110,6 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     justifyContent: "center",
-  },
-  /** Decorative circle used behind the glass card. */
-  blob: {
-    position: "absolute",
-    width: 320,
-    height: 320,
-    borderRadius: 160,
-    opacity: 0.9,
-  },
-  /** Top-right blob. */
-  blobTop: {
-    top: -90,
-    right: -110,
-  },
-  /** Bottom-left blob. */
-  blobBottom: {
-    bottom: -130,
-    left: -120,
-    width: 360,
-    height: 360,
-    borderRadius: 180,
-  },
-  /** Small cyan blob drifting behind the card's center. */
-  blobMid: {
-    top: "38%",
-    left: "42%",
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    opacity: 1,
   },
   /** Centered header above the card. */
   header: {

@@ -1,9 +1,10 @@
 /**
  * @fileoverview Card-surface styles for the liquid glass profile card.
  *
- * Covers everything from the outer wrapper down to the header: the glass card
- * itself, blur overlay, sheen/gloss highlights, corner glows, avatar, status
- * pill, name, skill chips, and the divider.
+ * Covers the card shell and the text side of the header: the glass card
+ * itself, blur overlay, sheen/gloss highlights, corner glows, header padding,
+ * name, skill chips, and the divider. Avatar + status pill styles live in
+ * `avatar.styles.ts`.
  *
  * Layer order (back to front) as rendered by `ProfileCard`:
  *   glow → card → blur → sheen → gloss → cardEdge → accent → header → divider
@@ -19,11 +20,7 @@ export function createCardStyles(ctx: StyleContext) {
   const {
     theme,
     isRTL,
-    isCompact,
-    isShort,
-    row,
     cardPadding,
-    avatarSize,
     cardMaxWidth,
     sheenColor,
     frostColor,
@@ -129,110 +126,6 @@ export function createCardStyles(ctx: StyleContext) {
       paddingTop: cardPadding,
       paddingBottom: theme.spacing.sm,
       alignItems: "center",
-    },
-    /** Relative container for avatar + inner glow. */
-    avatarContainer: {
-      position: "relative",
-      marginBottom: theme.spacing.sm,
-    },
-    /** Circular avatar with border and drop shadow. */
-    avatarWrap: {
-      width: avatarSize,
-      height: avatarSize,
-      borderRadius: theme.borderRadius.full,
-      backgroundColor: theme.colors.surfaceElevated,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: 3,
-      borderColor: theme.colors.borderStrong,
-      shadowColor: theme.colors.primary,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.25,
-      shadowRadius: 14,
-      elevation: 8,
-    },
-    /** Oversized glow behind the avatar (animated "breathing"). */
-    avatarGlow: {
-      position: "absolute",
-      top: -9,
-      left: -9,
-      right: -9,
-      bottom: -9,
-      borderRadius: theme.borderRadius.full,
-      backgroundColor: theme.colors.primaryLight,
-      opacity: 0.6,
-    },
-    /** Gradient ring drawn behind the avatar (bleeds out 5px as a halo). */
-    avatarRing: {
-      position: "absolute",
-      top: -5,
-      left: -5,
-      right: -5,
-      bottom: -5,
-      borderRadius: theme.borderRadius.full,
-      opacity: 0.95,
-    },
-    /** Small "available now" badge pinned to the avatar's corner. */
-    avatarBadge: {
-      position: "absolute",
-      bottom: 0,
-      width: 16,
-      height: 16,
-      borderRadius: 8,
-      backgroundColor: theme.colors.success,
-      borderWidth: 3,
-      borderColor: theme.colors.background,
-    },
-    /** Avatar initial letter. */
-    avatarText: {
-      color: theme.colors.primary,
-      fontSize: isShort ? 28 : isCompact ? 32 : 38,
-      fontWeight: "900",
-    },
-    /** "Online" status pill with status dot. */
-    status: {
-      position: "relative",
-      flexDirection: row,
-      alignItems: "center",
-      gap: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: 3,
-      borderRadius: theme.borderRadius.full,
-      backgroundColor: theme.colors.successBg,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-    },
-    /** Fixed-size box around the status dot (anchors the pulsing halo). */
-    statusDotWrap: {
-      width: 8,
-      height: 8,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    /** Expanding ring that fades out behind the status dot (live pulse). */
-    statusHalo: {
-      position: "absolute",
-      top: -2,
-      left: -2,
-      right: -2,
-      bottom: -2,
-      borderRadius: 6,
-      backgroundColor: theme.colors.success,
-    },
-    /** Status indicator dot. */
-    statusDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-      backgroundColor: theme.colors.success,
-    },
-    /** Status text (uppercase, small). */
-    statusText: {
-      ...theme.typography.small,
-      color: theme.colors.successText,
-      textTransform: "uppercase",
-      letterSpacing: 0.6,
-      writingDirection,
     },
     /** Display name. */
     name: {
