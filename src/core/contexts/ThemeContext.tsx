@@ -1,3 +1,25 @@
+/**
+ * @fileoverview Theme context provider and hook.
+ *
+ * How it works:
+ * 1. `ThemeProvider` holds the current mode (`"light"` | `"dark"`) in React
+ *    state and exposes `toggleTheme()` to flip between them.
+ * 2. It computes the active `Theme` object via `getTheme(mode)` and passes
+ *    `{ theme, toggleTheme, getColors }` down through React Context.
+ * 3. `useTheme()` reads the context and throws a clear error if used outside
+ *    a `ThemeProvider`.
+ * 4. Components call `useTheme()` to read `theme.colors` (for styling) and
+ *    `toggleTheme()` (to switch modes). The `StatusBar` bar style is also
+ *    toggled to match (dark-content on light, light-content on dark).
+ *
+ * Usage:
+ *   <ThemeProvider>
+ *     <App />
+ *   </ThemeProvider>
+ *   // inside a component:
+ *   const { theme, toggleTheme } = useTheme();
+ */
+
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { Theme, ThemeColors, ThemeMode } from "../../core/theme/index.ts";
 import { getTheme, lightTheme } from "../../core/theme/index.ts";
@@ -15,6 +37,7 @@ export function ThemeProvider({
 }: {
   children: ReactNode;
 }) {
+  // Local state persists the selected theme for the lifetime of the app.
   const [mode, setMode] = useState<ThemeMode>("light");
 
   const toggleTheme = () => {

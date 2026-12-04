@@ -1,3 +1,22 @@
+/**
+ * @fileoverview App entry point.
+ *
+ * How it works:
+ * 1. Wraps the entire app in `ThemeProvider` (light/dark mode) and
+ *    `LanguageProvider` (EN/AR + RTL). These providers must be the outermost
+ *    layer so every descendant can consume theme and language context.
+ * 2. Renders `StatusBar` at the top with the default light-theme bar style;
+ *    individual screens override it via `StatusBar.setBarStyle()` on mount.
+ * 3. Renders `ProfileScreen` as the root content.
+ *
+ * Component tree:
+ *   ThemeProvider
+ *     └─ LanguageProvider
+ *           └─ View (screen background)
+ *                 ├─ StatusBar
+ *                 └─ ProfileScreen
+ */
+
 import { StatusBar, StyleSheet, View } from "react-native";
 import { lightTheme } from "../core/theme/index.ts";
 import { ThemeProvider } from "../core/contexts/ThemeContext.tsx";
@@ -18,6 +37,7 @@ function App() {
 }
 
 const styles = StyleSheet.create({
+  /** Full-screen root container colored with the light-theme background. */
   container: {
     flex: 1,
     backgroundColor: lightTheme.colors.background,

@@ -1,3 +1,14 @@
+/**
+ * @fileoverview Application constants.
+ *
+ * `socialLinks` is the single source of truth for the social buttons shown
+ * on the ProfileCard. Each entry maps 1:1 to a pressable row that opens the
+ * corresponding URL via `Linking.openURL()`.
+ *
+ * `appConfig` holds metadata used by Expo (`app.json` slug/name) and for
+ * display purposes.
+ */
+
 export const socialLinks = [
   {
     id: "linkedin",

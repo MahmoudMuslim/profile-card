@@ -1,3 +1,24 @@
+/**
+ * @fileoverview ProfileScreen — top-level screen container.
+ *
+ * How it works:
+ * 1. Reads `profile` and `socialLinks` from ProfileContext via `useProfile()`.
+ * 2. Reads `theme` from ThemeContext (for dynamic background/text colors).
+ * 3. Reads `language`/`isRTL`/`t` from LanguageContext (for translated strings).
+ * 4. Uses `useWindowDimensions()` to detect compact vs wide screens and applies
+ *    responsive padding.
+ * 5. Sets `StatusBar` bar style to match the active theme (dark-content on
+ *    light mode, light-content on dark mode).
+ * 6. Renders a header with translated greeting/subtitle, the ProfileCard, and
+ *    a footer credit.
+ *
+ * Layout:
+ * - Full-screen flex container colored by `theme.colors.background`.
+ * - Header is centered above the card.
+ * - ProfileCard handles its own internal glass styling.
+ * - Footer shows "Built with React Native & Expo" (translated).
+ */
+
 import { StyleSheet, Text, View, useWindowDimensions, StatusBar } from "react-native";
 import { spacing } from "../../../core/theme/index.ts";
 import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
@@ -12,6 +33,7 @@ function ProfileScreen() {
   const { width: screenWidth } = useWindowDimensions();
   const isCompact = screenWidth < 375;
 
+  // Match StatusBar text contrast to the active theme background.
   StatusBar.setBarStyle(
     theme.mode === "light" ? "dark-content" : "light-content",
   );
@@ -31,21 +53,26 @@ function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  /** Full-screen flex container (background color applied dynamically). */
   container: {
     flex: 1,
   },
+  /** Centered header above the card. */
   header: {
     alignItems: "center",
   },
+  /** Greeting heading (translated). */
   headerTitle: {
     fontSize: 32,
     fontWeight: "800",
     letterSpacing: -1,
   },
+  /** Subtitle line under the greeting. */
   headerSubtitle: {
     fontSize: 14,
     marginTop: spacing.xs,
   },
+  /** Footer credit text. */
   footer: {
     marginTop: spacing.lg,
     fontSize: 11,

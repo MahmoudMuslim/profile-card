@@ -1,9 +1,46 @@
+/**
+ * @fileoverview Liquid glass StyleSheet factory.
+ *
+ * How the liquid glass effect is built:
+ * 1. `card` surface uses a semi-transparent `surface` color + a 1px
+ *    `border` stroke, giving a frosted-glass look over the page background.
+ * 2. `blurOverlay` is an `expo-blur` BlurView pinned to the card bounds with
+ *    `absoluteFill`, blurring whatever is behind the card for true glass.
+ * 3. `glassGlow` is an absolutely positioned, oversized, tinted oval behind
+ *   the card that bleeds color at the edges (neon glow).
+ * 4. `avatarWrap` gets its own inner glow (`avatarGlow`) so the avatar pops
+ *   off the surface.
+ * 5. `accent` is a thin brand-colored bar at the top of the card for a
+ *   polished, layered look.
+ *
+ * Responsiveness:
+ * - `isCompact` (screenWidth < 375) shrinks the avatar (88 vs 104px), the
+ *   avatar initial text (36 vs 44px), and uses tighter padding.
+ * - `cardMaxWidth` clamps the card to 360px on wide screens and fills the
+ *   width minus margins on narrow screens.
+ * - `isRTL` flips the social label textAlign and mirrors the icon via
+ *   `scaleX: -1`.
+ *
+ * The function returns a `StyleSheet` object keyed by style name. Callers
+ * destructure `useGlassStyles(theme, isCompact, isRTL)` and apply the
+ * returned styles to their components.
+ */
+
 import { StyleSheet, Dimensions } from "react-native";
 import { BlurView } from "expo-blur";
 import type { Theme } from "../../../core/theme/index.ts";
 
 const { width: screenWidth } = Dimensions.get("window");
 
+/**
+ * Creates a StyleSheet tuned to the active theme, screen size, and layout
+ * direction.
+ *
+ * @param theme - Active theme (colors, typography, spacing, borderRadius).
+ * @param isCompact - True when the screen is narrow (< 375dp).
+ * @param isRTL - True when the layout direction is right-to-left.
+ * @returns A StyleSheet object with glass-styled named styles.
+ */
 export function useGlassStyles(
   theme: Theme,
   isCompact: boolean,
@@ -15,12 +52,14 @@ export function useGlassStyles(
     : 360;
 
   return StyleSheet.create({
+    /** Outer wrapper: constrains max-width and centers the card. */
     root: {
       width: "100%",
       maxWidth: cardMaxWidth,
       alignItems: "center",
       paddingHorizontal: theme.spacing.sm,
     },
+    /** Glass card container: translucent surface, border, shadow, rounded. */
     card: {
       width: "100%",
       borderRadius: theme.borderRadius.xxl,
@@ -34,15 +73,18 @@ export function useGlassStyles(
       elevation: 16,
       overflow: "hidden",
     },
+    /** Full-card blur overlay that frosts content behind the card. */
     blurOverlay: {
       ...StyleSheet.absoluteFill,
       backgroundColor: "rgba(255, 255, 255, 0.3)",
     },
+    /** Top brand-color accent bar. */
     accent: {
       width: "100%",
       height: 3,
       backgroundColor: theme.colors.primary,
     },
+    /** Oversized tinted glow behind the card for neon edge lighting. */
     glassGlow: {
       position: "absolute",
       top: -20,
@@ -54,6 +96,7 @@ export function useGlassStyles(
       zIndex: -1,
       opacity: 0.6,
     },
+    /** Header area: avatar, status pill, name, role. */
     header: {
       paddingHorizontal: cardPadding,
       paddingTop: cardPadding,
@@ -62,10 +105,12 @@ export function useGlassStyles(
       borderBottomWidth: 1,
       borderBottomColor: theme.colors.border,
     },
+    /** Relative container for avatar + inner glow. */
     avatarContainer: {
       position: "relative",
       marginBottom: theme.spacing.md,
     },
+    /** Circular avatar with border and drop shadow. */
     avatarWrap: {
       width: isCompact ? 88 : 104,
       height: isCompact ? 88 : 104,
@@ -81,6 +126,7 @@ export function useGlassStyles(
       shadowRadius: 16,
       elevation: 8,
     },
+    /** Oversized blurred glow behind the avatar. */
     avatarGlow: {
       position: "absolute",
       top: -6,
@@ -92,11 +138,13 @@ export function useGlassStyles(
       zIndex: -1,
       opacity: 0.5,
     },
+    /** Avatar initial letter. */
     avatarText: {
       color: theme.colors.primary,
       fontSize: isCompact ? 36 : 44,
       fontWeight: "900",
     },
+    /** "Online" status pill with animated dot. */
     status: {
       flexDirection: "row",
       alignItems: "center",
@@ -107,6 +155,7 @@ export function useGlassStyles(
       backgroundColor: theme.colors.successBg,
       alignSelf: "flex-start",
     },
+    /** Animated online indicator dot. */
     statusDot: {
       width: 10,
       height: 10,
@@ -115,12 +164,14 @@ export function useGlassStyles(
       borderWidth: 2,
       borderColor: theme.colors.background,
     },
+    /** Status text (uppercase, small). */
     statusText: {
       ...theme.typography.small,
       color: theme.colors.successText,
       textTransform: "uppercase",
       letterSpacing: 0.5,
     },
+    /** Display name. */
     name: {
       ...theme.typography.h1,
       color: theme.colors.textPrimary,
@@ -129,6 +180,7 @@ export function useGlassStyles(
       textAlign: "center",
       lineHeight: 30,
     },
+    /** Professional role/subtitle. */
     role: {
       ...theme.typography.body,
       color: theme.colors.textSecondary,
@@ -136,17 +188,20 @@ export function useGlassStyles(
       textAlign: "center",
       lineHeight: 22,
     },
+    /** Horizontal divider between header and social links. */
     divider: {
       width: "100%",
       height: 1,
       backgroundColor: theme.colors.border,
       marginVertical: theme.spacing.xl,
     },
+    /** Social links container (holds the link buttons). */
     socialContainer: {
       width: "100%",
       paddingHorizontal: cardPadding,
       paddingBottom: theme.spacing.xxl,
     },
+    /** Individual social link button (glass surface). */
     socialButton: {
       flexDirection: "row",
       alignItems: "center",
@@ -166,20 +221,24 @@ export function useGlassStyles(
       shadowRadius: 8,
       elevation: 3,
     },
+    /** Active/hover variant of a social button (brand tint). */
     socialButtonActive: {
       backgroundColor: theme.colors.primaryLight,
       borderColor: theme.colors.primary,
     },
+    /** Social platform icon (emoji). */
     icon: {
       fontSize: 22,
       fontWeight: "800",
     },
+    /** Social link label text. Flips alignment in RTL. */
     label: {
       ...theme.typography.body,
       color: theme.colors.textSecondary,
       flex: 1,
       textAlign: isRTL ? "right" : "left",
     },
+    /** Hint caption under the links. */
     hint: {
       ...theme.typography.caption,
       color: theme.colors.textMuted,
@@ -189,4 +248,5 @@ export function useGlassStyles(
   });
 }
 
+/** Re-export BlurView so consumers import it from this module. */
 export { BlurView };
