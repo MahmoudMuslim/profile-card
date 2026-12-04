@@ -6,11 +6,14 @@ React Native profile card component with **liquid glass UI**, **dark/light theme
 
 | Feature | Description |
 |---------|-------------|
-| **Liquid glass UI** | Translucent card surface with `expo-blur` backdrop blur, layered neon glow, and soft shadows |
+| **Liquid glass UI** | Translucent card, blur + frost, gradient ring, sheen, animated gloss, corner glows |
+| **Animations & VFX** | Spring entrance, shimmer sweep, breathing avatar glow, pulsing status dot, floating background blobs, staggered links, press springs |
+| **Cross-platform glass** | Native blur on iOS / Android 12+, translucent frost fallback elsewhere (`GlassSurface`) |
+| **Reduce motion** | Honors the OS accessibility setting: loops are skipped, content renders in its final state |
 | **Dark / Light theme** | Radio buttons select Light or Dark; `StatusBar` contrast adapts automatically |
 | **EN / AR language** | Radio buttons switch English ↔ Arabic; layout mirrors instantly from `isRTL` (no reload) |
 | **Responsive** | Card width, avatar size, and padding adapt to compact vs. wide screens via `useWindowDimensions` |
-| **ProfileCard component** | Presentational UI: avatar initial, online status pill, name, role, social link buttons |
+| **ProfileCard component** | Composed UI: avatar, online pill, name, skill chips, link buttons, setting radios |
 | **TypeScript** | Typed `Profile` and `SocialLink` interfaces throughout |
 | **State management** | `ProfileContext` (React Context) + `useProfile` hook |
 | **Theme system** | `ThemeContext` + `useTheme` hook |
@@ -34,6 +37,10 @@ src/
       index.ts             # Theme interface + light/dark themes + getTheme()
       colors.ts            # Light/dark color tokens (rgba for glass translucency)
       typography.ts        # Typography, spacing, borderRadius design tokens
+    components/
+      GlassSurface.tsx     # Native blur + frost fallback (cross-platform glass)
+    hooks/
+      useReduceMotion.ts   # OS reduce-motion accessibility hook
     contexts/
       index.ts             # Context barrel export
       ThemeContext.tsx     # Theme provider (light/dark) + useTheme hook
@@ -45,32 +52,51 @@ src/
   features/profile/
     index.ts               # Barrel exports for the feature
     components/
-      ProfileCard.tsx      # Glass card + social links + radio groups
-      RadioGroup.tsx       # Segmented radio buttons (theme + language)
-      SocialLinkButton.tsx # Link button with its own press animation
+      ProfileCard.tsx      # Composition + animation owner
+      CardAvatar.tsx       # Glow, gradient ring, initial, live badge
+      StatusPill.tsx       # Online pill with pulsing dot
+      SettingsPanel.tsx    # Appearance + language radio groups
+      RadioGroup.tsx       # Segmented radios with press spring
+      SocialLinkButton.tsx # Gradient link button + staggered reveal
     screens/
-      ProfileScreen.tsx    # Responsive screen container
+      ProfileScreen.tsx    # Scrollable screen, safe areas, floating blobs
     state/
       ProfileContext.tsx   # Profile state provider + useProfile hook
     hooks/
       useProfile.ts        # useProfile hook re-export
     styles/
-      ProfileCard.style.ts # Dynamic liquid-glass StyleSheet factory + BlurView re-export
+      ProfileCard.style.ts # Barrel re-export (stable import path)
+      useGlassStyles.ts    # Composes the StyleSheet from the modules below
+      primitives.ts        # Responsive maths + RTL helpers
+      card.styles.ts       # Card shell, glows, highlights, header
+      control.styles.ts    # Social buttons + radio groups
 ```
 
 ## How it works
 
-### Liquid glass effect (`src/features/profile/styles/ProfileCard.style.ts`)
+### Liquid glass effect (`src/features/profile/styles/` + `src/core/components/GlassSurface.tsx`)
 The `useGlassStyles(theme, screenWidth, screenHeight, isRTL)` factory builds a `StyleSheet` tuned to the active theme, screen size, and layout direction:
 
 1. **`card`** — translucent `surface` color + 1px `border` stroke for a frosted-glass look.
-2. **`blurOverlay`** — `expo-blur` `BlurView` pinned to card bounds via `absoluteFill`, frosting whatever is behind.
+2. **`blurOverlay`** — `GlassSurface` pinned to the card bounds: native blur on iOS / Android 12+, translucent frost on older Android and web.
 3. **`glassGlow`** — oversized, absolutely-positioned, tinted oval behind the card edges for neon glow.
 4. **`accent`** — thin brand-colored bar at the top of the card.
 5. **`avatarWrap` + `avatarGlow`** — circular avatar with its own inner glow so it pops off the surface.
 6. **`sheen`** — translucent highlight across the top third of the card (light catching the glass).
 7. **`glassGlow` + `glassGlowSecondary`** — tinted ellipses spilling from two corners, behind the card.
-8. **`socialButton`** — glass-surface link buttons with animated press feedback (`scale 0.97 → 1`).
+8. **`gloss`** — diagonal light band sweeping across the card (animated shimmer).
+9. **`cardEdge`** — lit hairline along the top rim.
+10. **`socialButton`** — gradient glass link buttons with spring press feedback and a mirrored arrow.
+
+### Animations & VFX
+- **Card entrance** — spring: opacity 0 → 1, rise 28dp, scale 0.96 → 1.
+- **Shimmer** — the diagonal gloss translates across the card every ~3s.
+- **Breathing avatar** — inner glow scales 1 → 1.12 and fades 0.35 → 0.75.
+- **Live status** — green halo scales 1 → 2.6 and fades out behind the dot.
+- **Floating background** — three brand blobs drift on a 7s loop behind the card.
+- **Staggered links** — each link fades up 90ms after the previous one.
+- **Press springs** — links scale to 0.97, radio pills to 0.94, both spring back.
+- All loops use the native driver (transform/opacity only), stop on unmount, and are disabled when `useReduceMotion()` reports the OS setting.
 
 ### Dark/Light theme (`src/core/theme/` + `src/core/contexts/ThemeContext.tsx`)
 - `ThemeMode` is `"light" \| "dark"`; `Theme` bundles colors, typography, spacing, borderRadius.
@@ -137,4 +163,5 @@ Your computer's IP is shown in the terminal when the bundler starts (e.g. `192.1
 - React 19
 - TypeScript 5.6
 - `expo-blur` ~58.0.6 (liquid glass backdrop)
+- `expo-linear-gradient` ~58.0.4 (gradient glows, rings, accents)
 - `react-native-safe-area-context` ~5.11.1 (safe areas)

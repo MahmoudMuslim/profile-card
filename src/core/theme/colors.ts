@@ -15,6 +15,10 @@
 export interface ThemeColors {
   /** Overall screen background color. */
   background: string;
+  /** Two-stop gradient painted behind the whole screen (liquid backdrop). */
+  backgroundGradient: readonly [string, string];
+  /** Two-stop brand gradient (accent bar, avatar ring, highlights). */
+  brandGradient: readonly [string, string];
   /** Main glass surface (semi-transparent). */
   surface: string;
   /** Slightly more opaque elevated glass surface. */
@@ -68,6 +72,8 @@ export interface ThemeColors {
  */
 export const lightColors: ThemeColors = {
   background: "#f8fafc",
+  backgroundGradient: ["#f8fafc", "#e6edfb"],
+  brandGradient: ["#2563eb", "#06b6d4"],
   surface: "rgba(255, 255, 255, 0.85)",
   surfaceElevated: "rgba(255, 255, 255, 0.9)",
   border: "rgba(255, 255, 255, 0.7)",
@@ -97,6 +103,8 @@ export const lightColors: ThemeColors = {
  */
 export const darkColors: ThemeColors = {
   background: "#0f172a",
+  backgroundGradient: ["#0b1220", "#16233d"],
+  brandGradient: ["#60a5fa", "#22d3ee"],
   surface: "rgba(15, 23, 42, 0.6)",
   surfaceElevated: "rgba(15, 23, 42, 0.75)",
   border: "rgba(255, 255, 255, 0.08)",
