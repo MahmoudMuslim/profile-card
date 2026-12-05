@@ -12,6 +12,8 @@
  *    drifting brand blobs the card's glass surface frosts.
  * 7. Wraps content in a `ScrollView` so tiny screens can scroll, while
  *    `flexGrow: 1` + `justifyContent: "center"` keeps normal screens centered.
+ * 8. Renders `<QASection />` below the card — a liquid-glass Q/A block that
+ *    shares the same glass styles (theme, screen metrics, RTL) as the card.
  *
  * Safe areas: the ScrollView's content container adds
  * `insets.top` / `insets.bottom` to its padding, so the layout adapts to any
@@ -27,23 +29,28 @@ import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
 import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
 import { useProfile } from "../hooks/useProfile.ts";
 import ProfileCard from "../components/ProfileCard.tsx";
+import QASection from "../components/QASection.tsx";
 import BackgroundFX from "./BackgroundFX.tsx";
 import { GlassBackdrop } from "../../../core/components/GlassBackdrop.tsx";
+import { useGlassStyles } from "../styles/ProfileCard.style.ts";
 
 function ProfileScreen() {
   const { profile, socialLinks } = useProfile();
   const { theme } = useTheme();
   const { t, isRTL } = useLanguage();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+
+  // Build liquid glass styles so QASection shares the same glass sheet as the card.
+  const styles = useGlassStyles(theme, screenWidth, screenHeight, isRTL);
 
   // Blur target for Android glass: the card's BlurView frosts this backdrop,
   // so the glass actually blurs the gradient + drifting blobs instead of
   // painting a flat tint (Glassy UI's Android pattern).
   const backdropRef = useRef(null);
 
-  const isCompact = width < 375;
-  const isShort = height < 700;
+  const isCompact = screenWidth < 375;
+  const isShort = screenHeight < 700;
   const gap = isCompact || isShort ? spacing.md : spacing.lg;
 
   const textDirection = {
@@ -51,15 +58,15 @@ function ProfileScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <View style={screenStyles.screen}>
       {/* Backdrop that Android's BlurView blurs. Fills the screen behind the card. */}
-      <GlassBackdrop ref={backdropRef} style={styles.backdrop}>
+      <GlassBackdrop ref={backdropRef} style={screenStyles.backdrop}>
         <BackgroundFX />
       </GlassBackdrop>
       <ScrollView
-        style={styles.scroll}
+        style={screenStyles.scroll}
         contentContainerStyle={[
-          styles.container,
+          screenStyles.container,
           {
             paddingTop: insets.top + (isShort ? spacing.md : spacing.xl),
             paddingBottom: insets.bottom + spacing.lg,
@@ -69,10 +76,10 @@ function ProfileScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
+        <View style={screenStyles.header}>
           <Text
             style={[
-              styles.headerTitle,
+              screenStyles.headerTitle,
               {
                 color: theme.colors.textPrimary,
                 fontSize: isCompact ? 26 : 30,
@@ -84,7 +91,7 @@ function ProfileScreen() {
           </Text>
           <Text
             style={[
-              styles.headerSubtitle,
+              screenStyles.headerSubtitle,
               { color: theme.colors.textMuted, ...textDirection },
             ]}
           >
@@ -95,11 +102,12 @@ function ProfileScreen() {
             colors={theme.colors.brandGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
-            style={styles.headerAccent}
+            style={screenStyles.headerAccent}
           />
         </View>
         <ProfileCard profile={profile} socialLinks={socialLinks} blurTarget={backdropRef} />
-        <Text style={[styles.footer, { color: theme.colors.textMuted }]}>
+        <QASection styles={styles} theme={theme} t={t} />
+        <Text style={[screenStyles.footer, { color: theme.colors.textMuted }]}>
           {t("builtWith")}
         </Text>
       </ScrollView>
@@ -107,7 +115,7 @@ function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const screenStyles = StyleSheet.create({
   /** Full-screen wrapper; the gradient lives in `BackgroundFX`. */
   screen: {
     flex: 1,
