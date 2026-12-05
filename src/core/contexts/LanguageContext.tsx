@@ -66,6 +66,11 @@ const translations = {
     builtWith: "Built with React Native & Expo",
     qaQuestion: "What is the difference between Expo and React Native CLI apps?",
     qaAnswer: "Expo is a managed workflow: you start with Expo Go, write pure JavaScript, and let Expo handle native code and builds — ideal for fast prototyping and teams that don't want to touch Xcode or Android Studio. React Native CLI (bare workflow) gives you the full android/ios native folders, direct control over native modules and build config, but requires Xcode/Android Studio and manual native setup. Choose Expo for speed and simplicity; choose CLI when you need deep native customization.",
+    qaTitle: "Q & A",
+    back: "Back",
+    answer: "Answer",
+    backToProfile: "Back to profile card",
+    viewQA: "View Q & A",
   },
   ar: {
     appTitle: "بطاقة الملف الشخصي",
@@ -84,6 +89,11 @@ const translations = {
     builtWith: "مبني باستخدام React Native و Expo",
     qaQuestion: "ما الفرق بين Expo وتطبيقات React Native CLI؟",
     qaAnswer: "Expo هو سير عمل مُدار: تبدأ باستخدام Expo Go، وتكتب بلغة JavaScript خالصة، ويدير Expo الكود الأصلي والبناء نيابة عنك — مثالي للتجريب السريع وفرق لا ترغب في لمس Xcode أو Android Studio. React Native CLI (سير العمل العاري) يمنحك مجلدي android/ios الأصليين والتحكم المباشر في الوحدات الأصلية وإعدادات البناء، لكنه يتطلب Xcode و Android Studio وإعدادًا أصليًا يدويًا. اختر Expo للسرعة والبساطة؛ واختر CLI عند الحاجة إلى تخصيص أصلي عميق.",
+    qaTitle: "أسئلة وأجوبة",
+    back: "العودة",
+    answer: "الإجابة",
+    backToProfile: "العودة لبطاقة الملف الشخصي",
+    viewQA: "عرض السؤال والجواب",
   },
 } as const;
 

@@ -19,7 +19,7 @@ React Native profile card component with **liquid glass UI**, **dark/light theme
 | **Theme system** | `ThemeContext` + `useTheme` hook |
 | **Language system** | `LanguageContext` + `useLanguage` hook with translation dictionary |
 | **Documented code** | Every source file has `@fileoverview` comments explaining how it works |
-| **Q/A feature** | Liquid-glass Q/A block: Expo vs React Native CLI difference, bilingual (EN/AR) |
+| **Q/A feature** | Liquid-glass Q/A page: Expo vs React Native CLI question, bilingual (EN/AR), reachable from the profile card |
 | **Safe areas** | `SafeAreaProvider` + `useSafeAreaInsets` keep content clear of notches, status bars, and gesture bars |
 | **Expo** | Runs in Expo Go on Android/iOS with no native rebuild |
 
@@ -57,12 +57,12 @@ src/
       ProfileCard.tsx      # Composition root (wires parts + animations)
       CardAvatar.tsx       # Glow, gradient ring, initial, live badge
       StatusPill.tsx       # Online pill with pulsing dot
-      QASection.tsx        # Liquid-glass Q/A block (Expo vs CLI)
       SettingsPanel.tsx    # Appearance + language radio groups
       RadioGroup.tsx       # Segmented radios with press spring
       SocialLinkButton.tsx # Gradient link button + staggered reveal
     screens/
-      ProfileScreen.tsx    # Scroll container, safe areas, header/footer
+      ProfileScreen.tsx    # Scroll container, safe areas, header/footer, Q/A trigger
+      QAScreen.tsx         # Dedicated liquid-glass Q/A page
       BackgroundFX.tsx     # Themed gradient + drifting blobs (VFX layer)
     state/
       ProfileContext.tsx   # Profile state provider + useProfile hook
@@ -127,9 +127,9 @@ The `useGlassStyles(theme, screenWidth, screenHeight, isRTL)` factory builds a `
 
 ## Q/A feature
 
-- `QASection` (`src/features/profile/components/QASection.tsx`) renders a liquid-glass question card with the answer revealed directly below it, sharing the same glass styles (theme, screen metrics, RTL) as the profile card.
-- Question + answer are stored in the translation dictionary (`LanguageContext.tsx`) under `qaQuestion` / `qaAnswer`, so they switch instantly between English and Arabic with no reload.
-- Question: "What is the difference between Expo and React Native CLI apps?" — answered with a concise comparison of the managed (Expo) vs bare (CLI) workflows.
+- `QAScreen` (`src/features/profile/screens/QAScreen.tsx`) — dedicated liquid-glass page for the Q/A content, reachable via a "View Q & A" button on the profile screen, with a back action to return.
+- `QASection` component removed in favor of the full page; question + answer are stored in the translation dictionary (`LanguageContext.tsx`) under `qaQuestion` / `qaAnswer`, so they switch instantly between English and Arabic with no reload.
+- Question: "What is the difference between Expo and React Native CLI apps?" — answered with a concise comparison of the managed (Expo) vs bare (CLI) workflows, broken into short scannable paragraphs for readability on small screens.
 
 ## Requirements
 

@@ -12,15 +12,15 @@
  *    drifting brand blobs the card's glass surface frosts.
  * 7. Wraps content in a `ScrollView` so tiny screens can scroll, while
  *    `flexGrow: 1` + `justifyContent: "center"` keeps normal screens centered.
- * 8. Renders `<QASection />` below the card — a liquid-glass Q/A block that
- *    shares the same glass styles (theme, screen metrics, RTL) as the card.
+ * 8. Renders a "View Q & A" button below the card that navigates to the
+ *    dedicated Q/A page (`QAScreen`) via `onViewQA`.
  *
  * Safe areas: the ScrollView's content container adds
  * `insets.top` / `insets.bottom` to its padding, so the layout adapts to any
  * device without hardcoded guesses.
  */
 
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useRef } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,19 +29,22 @@ import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
 import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
 import { useProfile } from "../hooks/useProfile.ts";
 import ProfileCard from "../components/ProfileCard.tsx";
-import QASection from "../components/QASection.tsx";
 import BackgroundFX from "./BackgroundFX.tsx";
 import { GlassBackdrop } from "../../../core/components/GlassBackdrop.tsx";
 import { useGlassStyles } from "../styles/ProfileCard.style.ts";
 
-function ProfileScreen() {
+interface ProfileScreenProps {
+  onViewQA: () => void;
+}
+
+function ProfileScreen({ onViewQA }: ProfileScreenProps) {
   const { profile, socialLinks } = useProfile();
   const { theme } = useTheme();
   const { t, isRTL } = useLanguage();
   const insets = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
-  // Build liquid glass styles so QASection shares the same glass sheet as the card.
+  // Build liquid glass styles so the card shares the same glass sheet.
   const styles = useGlassStyles(theme, screenWidth, screenHeight, isRTL);
 
   // Blur target for Android glass: the card's BlurView frosts this backdrop,
@@ -106,7 +109,10 @@ function ProfileScreen() {
           />
         </View>
         <ProfileCard profile={profile} socialLinks={socialLinks} blurTarget={backdropRef} />
-        <QASection styles={styles} theme={theme} t={t} />
+        {/* Navigate to the dedicated Q/A page. */}
+        <Pressable style={screenStyles.viewQA} onPress={onViewQA} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Text style={screenStyles.viewQAText}>➤ {t("viewQA")}</Text>
+        </Pressable>
         <Text style={[screenStyles.footer, { color: theme.colors.textMuted }]}>
           {t("builtWith")}
         </Text>
@@ -156,6 +162,23 @@ const screenStyles = StyleSheet.create({
     width: 44,
     height: 3,
     borderRadius: 2,
+  },
+  /** "View Q & A" trigger button below the card. */
+  viewQA: {
+    alignItems: "center",
+    marginTop: spacing.lg,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
+  },
+  /** "View Q & A" trigger label. */
+  viewQAText: {
+    color: "rgba(255,255,255,0.85)",
+    fontSize: 14,
+    fontWeight: "600",
   },
   /** Footer credit text. */
   footer: {
