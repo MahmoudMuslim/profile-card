@@ -33,7 +33,7 @@ export function createCardStyles(ctx: StyleContext) {
       width: "100%",
       maxWidth: cardMaxWidth,
       alignSelf: "center",
-      paddingHorizontal: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.md,
     },
     /** Glass card container: translucent surface, border, shadow, rounded. */
     card: {
@@ -53,8 +53,8 @@ export function createCardStyles(ctx: StyleContext) {
     cardEdge: {
       position: "absolute",
       top: 0,
-      left: 14,
-      right: 14,
+      left: theme.spacing.sm,
+      right: theme.spacing.sm,
       height: 1,
       borderRadius: 1,
       backgroundColor:
@@ -88,9 +88,9 @@ export function createCardStyles(ctx: StyleContext) {
     /** Oversized tinted glow behind the top card edge. */
     glassGlow: {
       position: "absolute",
-      top: -28,
-      right: isRTL ? undefined : -24,
-      left: isRTL ? -24 : undefined,
+      top: -theme.spacing.lg,
+      right: isRTL ? undefined : -theme.spacing.md,
+      left: isRTL ? -theme.spacing.md : undefined,
       width: 200,
       height: 200,
       borderRadius: theme.borderRadius.full,
@@ -100,9 +100,9 @@ export function createCardStyles(ctx: StyleContext) {
     /** Second glow behind the bottom card edge (liquid spill). */
     glassGlowSecondary: {
       position: "absolute",
-      bottom: -36,
-      left: isRTL ? undefined : -32,
-      right: isRTL ? -32 : undefined,
+      bottom: -theme.spacing.xl,
+      left: isRTL ? undefined : -theme.spacing.lg,
+      right: isRTL ? -theme.spacing.lg : undefined,
       width: 180,
       height: 180,
       borderRadius: theme.borderRadius.full,
@@ -113,7 +113,7 @@ export function createCardStyles(ctx: StyleContext) {
     header: {
       paddingHorizontal: cardPadding,
       paddingTop: cardPadding,
-      paddingBottom: theme.spacing.sm,
+      paddingBottom: theme.spacing.md,
       alignItems: "center",
     },
     /** Display name. */
@@ -121,7 +121,7 @@ export function createCardStyles(ctx: StyleContext) {
       ...theme.typography.h1,
       color: theme.colors.textPrimary,
       marginTop: theme.spacing.md,
-      marginBottom: 2,
+      marginBottom: theme.spacing.xs,
       textAlign: "center",
       lineHeight: 28,
       writingDirection,
@@ -132,13 +132,13 @@ export function createCardStyles(ctx: StyleContext) {
       flexWrap: "wrap",
       justifyContent: "center",
       alignItems: "center",
-      gap: 6,
+      gap: theme.spacing.xs,
       marginBottom: theme.spacing.md,
     },
     /** Single skill chip. */
     roleChip: {
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 3,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.xs,
       borderRadius: theme.borderRadius.full,
       backgroundColor: theme.colors.primaryLight,
       borderWidth: 1,

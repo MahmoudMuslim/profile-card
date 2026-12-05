@@ -17,8 +17,8 @@ export function createControlStyles(ctx: StyleContext) {
     /** Social links container (holds link buttons + settings). */
     socialContainer: {
       width: "100%",
-      paddingHorizontal: cardPadding,
-      paddingBottom: cardPadding,
+      paddingHorizontal: theme.spacing.md,
+      paddingBottom: theme.spacing.lg,
     },
     /** Individual social link button (glass surface). */
     socialButton: {
@@ -34,7 +34,7 @@ export function createControlStyles(ctx: StyleContext) {
       width: "100%",
       marginBottom: theme.spacing.sm,
       shadowColor: theme.colors.shadow,
-      shadowOffset: { width: 0, height: 4 },
+      shadowOffset: { width: 0, height: theme.spacing.xs },
       shadowOpacity: 0.1,
       shadowRadius: 8,
       elevation: 3,
@@ -46,6 +46,7 @@ export function createControlStyles(ctx: StyleContext) {
       justifyContent: "center",
       gap: theme.spacing.sm,
       width: "100%",
+      paddingVertical: theme.spacing.xs,
     },
     /** Gradient wash layered over the link button's glass surface. */
     socialFill: {
@@ -76,19 +77,20 @@ export function createControlStyles(ctx: StyleContext) {
       ...theme.typography.caption,
       color: theme.colors.textMuted,
       textAlign: "center",
-      marginTop: theme.spacing.xs,
+      marginTop: theme.spacing.sm,
+      marginBottom: theme.spacing.sm,
       writingDirection,
     },
     /** Stack of radio groups (appearance + language). */
     settings: {
       width: "100%",
       marginTop: theme.spacing.md,
-      gap: theme.spacing.sm,
+      gap: theme.spacing.md,
     },
     /** One labelled radio group. */
     settingsGroup: {
       width: "100%",
-      gap: 4,
+      gap: theme.spacing.xs,
     },
     /** Section label above a radio group ("Appearance", "Language"). */
     settingsLabel: {
@@ -103,8 +105,8 @@ export function createControlStyles(ctx: StyleContext) {
     segmented: {
       flexDirection: row,
       width: "100%",
-      padding: 3,
-      gap: 3,
+      padding: theme.spacing.xs,
+      gap: theme.spacing.xs,
       borderRadius: theme.borderRadius.full,
       borderWidth: 1,
       borderColor: theme.colors.border,
@@ -118,7 +120,7 @@ export function createControlStyles(ctx: StyleContext) {
       justifyContent: "center",
       gap: theme.spacing.xs,
       paddingVertical: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
       borderRadius: theme.borderRadius.full,
       borderWidth: 1,
       borderColor: "transparent",

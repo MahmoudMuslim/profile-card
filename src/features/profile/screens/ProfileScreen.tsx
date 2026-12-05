@@ -5,25 +5,21 @@
  * 1. Reads `profile` and `socialLinks` from ProfileContext via `useProfile()`.
  * 2. Reads `theme` from ThemeContext for every color used here.
  * 3. Reads `language`/`isRTL`/`t` from LanguageContext for translated copy.
- * 4. Uses `useSafeAreaInsets()` (react-native-safe-area-context) so content
- *    never sits under the notch, status bar, or gesture navigation.
+ * 4. Wraps content in `SafeAreaView` so nothing sits under the notch, status
+ *    bar, or gesture navigation — padding comes from real device metrics.
  * 5. Uses `useWindowDimensions()` for responsive padding and type scale.
  * 6. Renders `<BackgroundFX />` behind everything: the themed gradient plus
  *    drifting brand blobs the card's glass surface frosts.
- * 7. Wraps content in a `ScrollView` so tiny screens can scroll, while
- *    `flexGrow: 1` + `justifyContent: "center"` keeps normal screens centered.
- * 8. Renders a "View Q & A" button below the card that navigates to the
+ * 7. Renders a "View Q & A" button below the card that navigates to the
  *    dedicated Q/A page (`QAScreen`) via `onViewQA`.
  *
- * Safe areas: the ScrollView's content container adds
- * `insets.top` / `insets.bottom` to its padding, so the layout adapts to any
- * device without hardcoded guesses.
+ * Safe areas: `SafeAreaView` applies `insets.top` / `insets.bottom` / side
+ * insets automatically, so the card + links never hide under system UI.
  */
 
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { useRef } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { spacing } from "../../../core/theme/index.ts";
 import { useTheme } from "../../../core/contexts/ThemeContext.tsx";
 import { useLanguage } from "../../../core/contexts/LanguageContext.tsx";
@@ -31,7 +27,6 @@ import { useProfile } from "../hooks/useProfile.ts";
 import ProfileCard from "../components/ProfileCard.tsx";
 import BackgroundFX from "./BackgroundFX.tsx";
 import { GlassBackdrop } from "../../../core/components/GlassBackdrop.tsx";
-import { useGlassStyles } from "../styles/ProfileCard.style.ts";
 
 interface ProfileScreenProps {
   onViewQA: () => void;
@@ -41,16 +36,7 @@ function ProfileScreen({ onViewQA }: ProfileScreenProps) {
   const { profile, socialLinks } = useProfile();
   const { theme } = useTheme();
   const { t, isRTL } = useLanguage();
-  const insets = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-
-  // Build liquid glass styles so the card shares the same glass sheet.
-  const styles = useGlassStyles(theme, screenWidth, screenHeight, isRTL);
-
-  // Blur target for Android glass: the card's BlurView frosts this backdrop,
-  // so the glass actually blurs the gradient + drifting blobs instead of
-  // painting a flat tint (Glassy UI's Android pattern).
-  const backdropRef = useRef(null);
 
   const isCompact = screenWidth < 375;
   const isShort = screenHeight < 700;
@@ -61,18 +47,17 @@ function ProfileScreen({ onViewQA }: ProfileScreenProps) {
   };
 
   return (
-    <View style={screenStyles.screen}>
+    <SafeAreaView style={screenStyles.screen} edges={["top", "bottom", "left", "right"]}>
       {/* Backdrop that Android's BlurView blurs. Fills the screen behind the card. */}
-      <GlassBackdrop ref={backdropRef} style={screenStyles.backdrop}>
+      <GlassBackdrop style={screenStyles.backdrop}>
         <BackgroundFX />
       </GlassBackdrop>
       <ScrollView
-        style={screenStyles.scroll}
         contentContainerStyle={[
           screenStyles.container,
           {
-            paddingTop: insets.top + (isShort ? spacing.md : spacing.xl),
-            paddingBottom: insets.bottom + spacing.lg,
+            paddingTop: isShort ? spacing.md : spacing.xl,
+            paddingBottom: spacing.lg,
             paddingHorizontal: isCompact ? spacing.md : spacing.xl,
             gap,
           },
@@ -108,21 +93,31 @@ function ProfileScreen({ onViewQA }: ProfileScreenProps) {
             style={screenStyles.headerAccent}
           />
         </View>
-        <ProfileCard profile={profile} socialLinks={socialLinks} blurTarget={backdropRef} />
+        <ProfileCard profile={profile} socialLinks={socialLinks} />
         {/* Navigate to the dedicated Q/A page. */}
-        <Pressable style={screenStyles.viewQA} onPress={onViewQA} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text style={screenStyles.viewQAText}>➤ {t("viewQA")}</Text>
+        <Pressable
+          style={[
+            screenStyles.viewQA,
+            { backgroundColor: theme.colors.surfaceElevated, borderColor: theme.colors.borderStrong },
+          ]}
+          onPress={onViewQA}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Text style={[screenStyles.viewQAText, { color: theme.colors.textPrimary }]}>
+            ➤ {t("viewQA")}
+          </Text>
         </Pressable>
         <Text style={[screenStyles.footer, { color: theme.colors.textMuted }]}>
           {t("builtWith")}
         </Text>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const screenStyles = StyleSheet.create({
-  /** Full-screen wrapper; the gradient lives in `BackgroundFX`. */
+  /** Full-screen wrapper; the gradient lives in `BackgroundFX`. Safe area insets
+   * are applied by SafeAreaView. */
   screen: {
     flex: 1,
   },
